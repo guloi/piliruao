@@ -705,7 +705,7 @@ libmdk）。开关关闭时完全走原来的 media_kit 路径；开启后视频
 `/fvpVideo`，由 MDK 负责解码和出画，HDR 设置页会切换为 MDK 选项。
 
 - **FVP HDR 输出**：MDK `videoout.hdr`，由显示端能力决定是否真正 HDR。
-- **FVP Vulkan 硬件解码**：解码器列表加入
+- **FVP 解码器**：可选自动 / MediaCodec / Vulkan / FFmpeg。Vulkan 使用
   `FFmpeg:hwcontext=vulkan:copy=1`，失败自动回退 AMediaCodec / 软解。注意这是
   解码后端，不是 Vulkan 渲染交换链；FVP 的 Flutter 画面仍走 OpenGL /
   SurfaceTexture 或 tunnel。

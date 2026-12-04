@@ -1915,11 +1915,11 @@ abstract final class Pref {
   static set playerCore(String value) =>
       _setting.put(SettingBoxKey.playerCore, value);
 
-  static bool get fvpVulkanDecode =>
-      _setting.get(SettingBoxKey.fvpVulkanDecode, defaultValue: false);
+  static String get fvpDecoder =>
+      _setting.get(SettingBoxKey.fvpDecoder, defaultValue: 'auto');
 
-  static set fvpVulkanDecode(bool value) =>
-      _setting.put(SettingBoxKey.fvpVulkanDecode, value);
+  static set fvpDecoder(String value) =>
+      _setting.put(SettingBoxKey.fvpDecoder, value);
 
   static bool get fvpHdrOutput =>
       _setting.get(SettingBoxKey.fvpHdrOutput, defaultValue: true);

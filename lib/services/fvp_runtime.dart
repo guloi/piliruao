@@ -1,3 +1,4 @@
+import 'package:PiliPlus/models/common/fvp_decoder.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:fvp/fvp.dart' as fvp;
 import 'package:fvp/mdk.dart' as mdk;
@@ -16,14 +17,18 @@ abstract final class FvpRuntime {
   ///
   /// Vulkan 解码适合支持 hwcontext=vulkan 的设备；失败会按列表继续回退到
   /// AMediaCodec / 软解，不会因为一个解码器不可用就整段黑屏。
-  static List<String> get videoDecoders => Pref.fvpVulkanDecode
-      ? const [
+  static List<String> get videoDecoders =>
+      switch (FvpDecoder.fromValue(Pref.fvpDecoder)) {
+        FvpDecoder.auto => const ['AMediaCodec', 'FFmpeg', 'dav1d'],
+        FvpDecoder.mediaCodec => const ['AMediaCodec', 'FFmpeg', 'dav1d'],
+        FvpDecoder.vulkan => const [
           'FFmpeg:hwcontext=vulkan:copy=1',
           'AMediaCodec',
           'FFmpeg',
           'dav1d',
-        ]
-      : const ['AMediaCodec', 'FFmpeg', 'dav1d'];
+        ],
+        FvpDecoder.ffmpeg => const ['FFmpeg', 'dav1d'],
+      };
 
   static void ensureRegistered() {
     if (!enabled || _registered) return;

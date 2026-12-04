@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:PiliPlus/models/common/fvp_decoder.dart';
 import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:PiliPlus/models/common/video/video_decode_type.dart';
 import 'package:PiliPlus/pages/setting/models/gpu_next_settings.dart';
@@ -38,7 +39,7 @@ List<SettingsModel> get videoSettings => [
   NormalModel(
     title: '播放内核',
     getSubtitle: () => Pref.playerCore == 'fvp'
-        ? 'FVP + MDK（实验）：${Pref.fvpVulkanDecode ? 'Vulkan 解码' : '默认解码'}'
+        ? 'FVP + MDK（实验）：${FvpDecoder.fromValue(Pref.fvpDecoder).label}'
               '，${Pref.fvpHdrOutput ? 'HDR 输出开' : 'HDR 输出关'}'
               '${Pref.fvpTunnel ? '，Surface 直通' : ''}'
         : 'media_kit（mpv）：当前默认内核',

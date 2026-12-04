@@ -384,8 +384,8 @@ abstract final class SettingBoxKey {
   /// 播放内核：'mediaKit'（默认）或 'fvp'（FVP + MDK）。
   static const String playerCore = 'playerCore';
 
-  /// FVP：使用 Vulkan 硬件解码（FFmpeg hwcontext=vulkan）。
-  static const String fvpVulkanDecode = 'fvpVulkanDecode';
+  /// FVP 视频解码器：auto / mediacodec / vulkan / ffmpeg。
+  static const String fvpDecoder = 'fvpDecoder';
 
   /// FVP：启用 MDK 的 HDR 输出（videoout.hdr）。
   static const String fvpHdrOutput = 'fvpHdrOutput';

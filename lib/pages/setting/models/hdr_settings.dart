@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/models/common/fvp_decoder.dart';
 import 'package:PiliPlus/models/common/hdr_debug_log_level_type.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
@@ -197,6 +198,30 @@ List<SettingsModel> hdrSettings(VoidCallback setState) {
   ];
 }
 
+Future<void> _showFvpDecoderDialog(
+  BuildContext context,
+  VoidCallback setState,
+) async {
+  final res = await showDialog<String>(
+    context: context,
+    builder: (context) => SelectDialog<String>(
+      title: 'FVP 解码器',
+      value: Pref.fvpDecoder,
+      values: FvpDecoder.values.map((e) => (e.value, e.label)).toList(),
+      subtitleBuilder: (context, index, _) => Text(
+        FvpDecoder.values[index].desc,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: Theme.of(context).colorScheme.outline,
+        ),
+      ),
+    ),
+  );
+  if (res != null) {
+    await GStorage.setting.put(SettingBoxKey.fvpDecoder, res);
+    setState();
+  }
+}
+
 List<SettingsModel> _fvpHdrSettings(VoidCallback setState) => [
   _section('FVP / MDK'),
   SwitchModel(
@@ -212,19 +237,14 @@ List<SettingsModel> _fvpHdrSettings(VoidCallback setState) => [
       setState();
     },
   ),
-  SwitchModel(
-    title: 'FVP Vulkan 硬件解码',
-    subtitle: 'FFmpeg hwcontext=vulkan 解码；失败自动回退 AMediaCodec / 软解。'
-        '这只改变解码器，不是 Vulkan 渲染交换链',
+  NormalModel(
+    title: 'FVP 解码器',
     leading: const Icon(Icons.bolt),
-    setKey: SettingBoxKey.fvpVulkanDecode,
-    defaultVal: false,
-    onChanged: (value) {
-      try {
-        FvpRuntime.applyGlobal();
-      } catch (_) {}
-      setState();
+    getSubtitle: () {
+      final decoder = FvpDecoder.fromValue(Pref.fvpDecoder);
+      return '当前：${decoder.label}。${decoder.desc}（重开视频生效）';
     },
+    onTap: _showFvpDecoderDialog,
   ),
   SwitchModel(
     title: 'FVP Surface 直通（tunnel）',
