@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/video.dart';
+import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:PiliPlus/models/common/video/video_type.dart';
 import 'package:PiliPlus/models/video/play/url.dart';
 import 'package:PiliPlus/services/fvp_runtime.dart';
@@ -25,6 +26,8 @@ class FvpPlaybackController extends ChangeNotifier {
 
   bool loading = true;
   String? error;
+  late int _quality = Pref.enableHdr ? 125 : Pref.defaultVideoQa;
+  final Set<int> availableQualities = {};
   bool playing = false;
   int positionMs = 0;
   int durationMs = 0;
@@ -48,7 +51,7 @@ class FvpPlaybackController extends ChangeNotifier {
       if (cid == null) {
         throw StateError('缺少 cid');
       }
-      final int qn = Pref.enableHdr ? 125 : Pref.defaultVideoQa;
+      final int qn = _quality;
       final res = await VideoHttp.videoUrl(
         avid: aid,
         bvid: bvid.isEmpty ? null : bvid,
@@ -70,6 +73,9 @@ class FvpPlaybackController extends ChangeNotifier {
         throw StateError('没有可播放的视频流');
       }
       // 有 HDR / 杜比视界版本时优先选它，否则按清晰度降序。
+      availableQualities
+        ..clear()
+        ..addAll(videos.map((e) => e.id));
       final sorted = [...videos]..sort((a, b) => b.id.compareTo(a.id));
       final video = sorted.firstWhere(
         (e) => e.quality.isHdr,
@@ -136,6 +142,16 @@ class FvpPlaybackController extends ChangeNotifier {
       }
       notifyListeners();
     });
+  }
+
+  int get quality => _quality;
+
+  String qualityLabel(int qn) => VideoQuality.fromCode(qn).shortDesc;
+
+  Future<void> setQuality(int qn) async {
+    if (qn == _quality) return;
+    _quality = qn;
+    await load();
   }
 
   void togglePlay() {

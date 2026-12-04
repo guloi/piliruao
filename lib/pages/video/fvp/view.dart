@@ -226,6 +226,30 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
                 style: const TextStyle(color: Colors.white70, fontSize: 12),
               ),
               const Spacer(),
+              PopupMenuButton<int>(
+                tooltip: '清晰度',
+                initialValue: _controller.quality,
+                onSelected: _controller.setQuality,
+                itemBuilder: (context) {
+                  final qualities =
+                      _controller.availableQualities.toList()
+                        ..sort((a, b) => b.compareTo(a));
+                  return [
+                    for (final qn in qualities)
+                      PopupMenuItem(
+                        value: qn,
+                        child: Text(_controller.qualityLabel(qn)),
+                      ),
+                  ];
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    _controller.qualityLabel(_controller.quality),
+                    style: const TextStyle(color: Colors.white70),
+                  ),
+                ),
+              ),
               PopupMenuButton<double>(
                 tooltip: '倍速',
                 initialValue: _controller.speed,
