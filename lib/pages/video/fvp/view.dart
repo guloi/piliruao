@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:PiliPlus/models/common/video/video_type.dart';
+import 'package:PiliPlus/pages/video/fvp/comments.dart';
 import 'package:PiliPlus/pages/video/fvp/controller.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -147,7 +149,7 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
                 .toDouble(),
             child: _player(value, max, isFullscreen: false),
           ),
-          Expanded(child: _infoPanel()),
+          Expanded(child: _contentTabs()),
         ],
       ),
     );
@@ -184,6 +186,37 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
           ],
         ),
       ],
+    );
+  }
+
+  Widget _contentTabs() {
+    final videoType =
+        (_controller.args['videoType'] as VideoType?) ?? VideoType.ugc;
+    final oid = videoType == VideoType.pgc
+        ? ((_controller.args['epId'] as int?) ?? _controller.aid ?? 0)
+        : (_controller.aid ?? 0);
+    return DefaultTabController(
+      length: 2,
+      child: Column(
+        children: [
+          TabBar(
+            tabs: const [
+              Tab(text: '简介'),
+              Tab(text: '评论'),
+            ],
+            labelColor: Theme.of(context).colorScheme.primary,
+            unselectedLabelColor: Theme.of(context).colorScheme.outline,
+          ),
+          Expanded(
+            child: TabBarView(
+              children: [
+                _infoPanel(),
+                FvpComments(oid: oid, type: videoType.replyType),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -245,7 +278,7 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
         ),
         const SizedBox(height: 4),
         Text(
-          '评论、弹幕和分P仍由 media_kit 页提供。',
+          '评论为简化列表；弹幕和分P仍由 media_kit 页提供。',
           style: TextStyle(
             fontSize: 12,
             color: Theme.of(context).colorScheme.outline,
@@ -259,7 +292,7 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
               Pref.playerCore = 'mediaKit';
               Get.offNamed('/videoV', arguments: _controller.args);
             },
-            child: const Text('切回 media_kit 查看评论/弹幕'),
+            child: const Text('切回 media_kit 查看弹幕/完整评论'),
           ),
         ),
       ],
