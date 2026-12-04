@@ -134,7 +134,9 @@ class FvpPlaybackController extends ChangeNotifier {
       if (ret < 0) {
         throw StateError('FVP 打开失败（$ret）');
       }
-      final textureId = await p.updateTexture(tunnel: Pref.fvpTunnel);
+      final textureId = await p.updateTexture(
+        tunnel: Pref.fvpTunnel,
+      ).timeout(const Duration(seconds: 10), onTimeout: () => -1);
       if (textureId < 0) {
         throw StateError('视频纹理创建失败');
       }
