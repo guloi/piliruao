@@ -206,7 +206,9 @@ List<SettingsModel> _fvpHdrSettings(VoidCallback setState) => [
     setKey: SettingBoxKey.fvpHdrOutput,
     defaultVal: true,
     onChanged: (value) {
-      FvpRuntime.applyGlobal();
+      try {
+        FvpRuntime.applyGlobal();
+      } catch (_) {}
       setState();
     },
   ),
@@ -218,7 +220,9 @@ List<SettingsModel> _fvpHdrSettings(VoidCallback setState) => [
     setKey: SettingBoxKey.fvpVulkanDecode,
     defaultVal: false,
     onChanged: (value) {
-      FvpRuntime.applyGlobal();
+      try {
+        FvpRuntime.applyGlobal();
+      } catch (_) {}
       setState();
     },
   ),

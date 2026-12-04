@@ -9,6 +9,7 @@ import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/http/video.dart';
 import 'package:PiliPlus/models/common/image_preview_type.dart';
+import 'package:PiliPlus/models/common/video/source_type.dart';
 import 'package:PiliPlus/models/common/video/video_type.dart';
 import 'package:PiliPlus/models/dynamics/result.dart';
 import 'package:PiliPlus/models_new/pgc/pgc_info_model/episode.dart';
@@ -552,8 +553,12 @@ abstract final class PageUtils {
       secondRpIdKey: ?secondRpId,
       ...?extraArguments,
     };
+    final sourceType = extraArguments?['sourceType'];
+    // FVP 页目前只覆盖单个 UGC/PGC 视频；本地文件和播放列表继续走 media_kit。
+    final useFvp = FvpRuntime.enabled &&
+        (sourceType == null || sourceType == SourceType.normal);
     return PageUtils.toDupNamed(
-      FvpRuntime.enabled ? '/fvpVideo' : '/videoV',
+      useFvp ? '/fvpVideo' : '/videoV',
       arguments: arguments,
       off: off,
     );

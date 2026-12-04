@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show Texture;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// 条件启用的 FVP 播放页：设置里把播放内核切成 FVP 后，视频跳转会走这里。
 ///
@@ -30,6 +31,7 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
     _controller = FvpPlaybackController(
       (Get.arguments as Map?) ?? const <String, dynamic>{},
     )..addListener(_onChanged);
+    WakelockPlus.enable();
     _controller.load();
   }
 
@@ -40,6 +42,7 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
 
   @override
   void dispose() {
+    WakelockPlus.disable();
     _controller
       ..removeListener(_onChanged)
       ..dispose();
@@ -60,7 +63,10 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
     );
     await SystemChrome.setPreferredOrientations(
       _fullscreen
-          ? const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]
+          ? const [
+              DeviceOrientation.landscapeLeft,
+              DeviceOrientation.landscapeRight,
+            ]
           : const [DeviceOrientation.portraitUp],
     );
     if (mounted) setState(() {});
@@ -185,7 +191,9 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
           ),
           TextButton(
             onPressed: () {
-              PageUtils.handleWebview('https://www.bilibili.com/video/${_controller.bvid}');
+              PageUtils.handleWebview(
+                'https://www.bilibili.com/video/${_controller.bvid}',
+              );
             },
             child: const Text('网页'),
           ),
@@ -235,9 +243,8 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
                     _controller.setQuality(qn);
                   },
                   itemBuilder: (context) {
-                    final qualities =
-                        _controller.availableQualities.toList()
-                          ..sort((a, b) => b.compareTo(a));
+                    final qualities = _controller.availableQualities.toList()
+                      ..sort((a, b) => b.compareTo(a));
                     return [
                       for (final qn in qualities)
                         PopupMenuItem(

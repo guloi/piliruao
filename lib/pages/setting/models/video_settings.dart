@@ -38,39 +38,13 @@ List<SettingsModel> get videoSettings => [
   NormalModel(
     title: '播放内核',
     getSubtitle: () => Pref.playerCore == 'fvp'
-        ? 'FVP + MDK（实验）：走 libmdk 解码与 OpenGL/SurfaceTexture 渲染，'
-              '${Pref.fvpVulkanDecode ? '已启用 Vulkan 解码' : '未启用 Vulkan 解码'}'
+        ? 'FVP + MDK（实验）：${Pref.fvpVulkanDecode ? 'Vulkan 解码' : '默认解码'}'
+              '，${Pref.fvpHdrOutput ? 'HDR 输出开' : 'HDR 输出关'}'
+              '${Pref.fvpTunnel ? '，Surface 直通' : ''}'
         : 'media_kit（mpv）：当前默认内核',
     leading: const Icon(Icons.memory),
     onTap: _showPlayerCoreDialog,
   ),
-  if (Pref.playerCore == 'fvp') ...[
-    SwitchModel(
-      title: 'FVP Vulkan 硬件解码',
-      subtitle: '使用 FFmpeg hwcontext=vulkan 解码，失败会自动回退 AMediaCodec / 软解；'
-          '需要设备与 FFmpeg 构建支持 Vulkan',
-      leading: const Icon(Icons.bolt),
-      setKey: SettingBoxKey.fvpVulkanDecode,
-      defaultVal: false,
-      onChanged: (value) => FvpRuntime.applyGlobal(),
-    ),
-    SwitchModel(
-      title: 'FVP HDR 输出',
-      subtitle: '启用 MDK 的 videoout.hdr；由显示端能力决定是否真正输出 HDR',
-      leading: const Icon(Icons.hdr_on),
-      setKey: SettingBoxKey.fvpHdrOutput,
-      defaultVal: true,
-      onChanged: (value) => FvpRuntime.applyGlobal(),
-    ),
-    SwitchModel(
-      title: 'FVP Surface 直通（tunnel）',
-      subtitle: '解码器直接输出到 Surface，减少 GPU 拷贝；4K/HDR 更接近直通，'
-          '快照和部分滤镜不可用。重开视频生效',
-      leading: const Icon(Icons.fullscreen),
-      setKey: SettingBoxKey.fvpTunnel,
-      defaultVal: false,
-    ),
-  ],
   NormalModel(
     title: 'HDR / 杜比视界',
     subtitle: Pref.playerCore == 'fvp'
@@ -325,7 +299,9 @@ Future<void> _showPlayerCoreDialog(
   if (res != null) {
     await GStorage.setting.put(SettingBoxKey.playerCore, res);
     if (res == 'fvp') {
-      FvpRuntime.ensureRegistered();
+      try {
+        FvpRuntime.ensureRegistered();
+      } catch (_) {}
     }
     setState();
   }

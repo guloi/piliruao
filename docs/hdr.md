@@ -697,3 +697,22 @@ animation: gesture ?? kAlwaysDismissedAnimation,
 Android 12+ 在 Flutter 首帧之前显示 splash，于是先白一下。现在四个
 `launch_background.xml` 都改成 `@android:color/black`，`values-v31` /
 `values-night-v31` 的 splash 背景也统一为 `#000000`，与 `NormalTheme` 的黑色窗口背景一致。
+
+## 十一、FVP + MDK 播放内核（实验）
+
+「设置 → 音视频设置 → 播放内核」可以把视频播放从 media_kit 切到 FVP（`fvp` +
+libmdk）。开关关闭时完全走原来的 media_kit 路径；开启后视频跳转进入
+`/fvpVideo`，由 MDK 负责解码和出画，HDR 设置页会切换为 MDK 选项。
+
+- **FVP HDR 输出**：MDK `videoout.hdr`，由显示端能力决定是否真正 HDR。
+- **FVP Vulkan 硬件解码**：解码器列表加入
+  `FFmpeg:hwcontext=vulkan:copy=1`，失败自动回退 AMediaCodec / 软解。注意这是
+  解码后端，不是 Vulkan 渲染交换链；FVP 的 Flutter 画面仍走 OpenGL /
+  SurfaceTexture 或 tunnel。
+- **FVP Surface 直通（tunnel）**：解码器直接输出到 Surface，减少 GPU 拷贝，
+  4K/HDR 更接近直通；快照和部分滤镜不可用。
+- FVP 播放请求会带 B 站 Referer/User-Agent/Cookie；打开失败会在页面上提供
+  「切回 media_kit 播放」。
+
+当前 FVP 页只覆盖单个 UGC / PGC 视频的基础播放，弹幕、评论、分P 和播放列表
+仍由 media_kit 页承担。

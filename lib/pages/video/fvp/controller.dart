@@ -57,17 +57,11 @@ class FvpPlaybackController extends ChangeNotifier {
       if (cid == null) {
         throw StateError('缺少 cid');
       }
-      final int qn = _quality;
-      final res = await VideoHttp.videoUrl(
-        avid: aid,
-        bvid: bvid.isEmpty ? null : bvid,
-        cid: cid,
-        qn: qn,
-        tryLook: true,
-        videoType: (args['videoType'] as VideoType?) ?? VideoType.ugc,
-        epid: args['epId'],
-        seasonId: args['seasonId'],
-      );
+      var res = await _fetchVideo(_quality);
+      // HDR 档位可能被账号/设备拒绝；失败时退回默认清晰度再试一次。
+      if (res.dataOrNull == null && const {125, 126, 129}.contains(_quality)) {
+        res = await _fetchVideo(Pref.defaultVideoQa);
+      }
       if (_disposed) return;
       final data = res.dataOrNull;
       if (data == null) {
@@ -122,8 +116,8 @@ class FvpPlaybackController extends ChangeNotifier {
       p.setProperty(
         'avformat.headers',
         'Referer: https://www.bilibili.com/\r\n'
-        'User-Agent: Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36\r\n'
-        '$cookieHeader',
+            'User-Agent: Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36\r\n'
+            '$cookieHeader',
       );
       p.media = videoUrl;
       if (audioUrl != null) {
@@ -140,7 +134,10 @@ class FvpPlaybackController extends ChangeNotifier {
       if (ret < 0) {
         throw StateError('FVP 打开失败（$ret）');
       }
-      await p.updateTexture(tunnel: Pref.fvpTunnel);
+      final textureId = await p.updateTexture(tunnel: Pref.fvpTunnel);
+      if (textureId < 0) {
+        throw StateError('视频纹理创建失败');
+      }
       if (_disposed) {
         p.dispose();
         return;
@@ -159,6 +156,23 @@ class FvpPlaybackController extends ChangeNotifier {
       if (kDebugMode) debugPrint('FVP load failed: $s');
       _notify();
     }
+  }
+
+  Future<LoadingState<PlayUrlModel>> _fetchVideo(int qn) {
+    final int? cid = this.cid;
+    if (cid == null) {
+      return Future<LoadingState<PlayUrlModel>>.value(const Error('缺少 cid'));
+    }
+    return VideoHttp.videoUrl(
+      avid: aid,
+      bvid: bvid.isEmpty ? null : bvid,
+      cid: cid,
+      qn: qn,
+      tryLook: true,
+      videoType: (args['videoType'] as VideoType?) ?? VideoType.ugc,
+      epid: args['epId'],
+      seasonId: args['seasonId'],
+    );
   }
 
   void _startTimer() {
