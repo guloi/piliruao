@@ -163,6 +163,9 @@ class _WebLoginViewState extends State<WebLoginView>
                   useShouldOverrideUrlLoading: true,
                   forceDark: ForceDark.AUTO,
                   algorithmicDarkeningAllowed: true,
+                  // 同内置浏览器：置顶透明 Flutter surface 会盖住 Hybrid
+                  // Composition 的平台视图，登录页会空白，改用纹理合成。
+                  useHybridComposition: false,
                   mixedContentMode: MixedContentMode.MIXED_CONTENT_ALWAYS_ALLOW,
                   userAgent: _desktopUserAgent,
                   useWideViewPort: true,

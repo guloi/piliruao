@@ -96,7 +96,10 @@ class _GeetestWebviewDialogState extends State<GeetestWebviewDialog> {
             clearCache: true,
             javaScriptEnabled: true,
             forceDark: ForceDark.AUTO,
-            useHybridComposition: true,
+            // 同内置浏览器：HDR 分支的置顶透明 Flutter surface 会盖住
+            // Hybrid Composition 的平台视图，验证码 WebView 会空白/不出现，
+            // 改用纹理合成后由 Flutter 把它画进纹理里。
+            useHybridComposition: false,
             algorithmicDarkeningAllowed: true,
             useShouldOverrideUrlLoading: true,
             userAgent: BrowserUa.mob,
