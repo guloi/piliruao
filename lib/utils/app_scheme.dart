@@ -27,7 +27,6 @@ import 'package:PiliPlus/utils/parse_string.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/reply_scheme_helper.dart';
 import 'package:PiliPlus/utils/request_utils.dart';
-import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/url_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:app_links/app_links.dart';
@@ -479,15 +478,7 @@ abstract final class PiliScheme {
 
     void launchURL() {
       if (!selfHandle) {
-        // 动态/评论/简介里的站外链接此前一律塞进内置浏览器：HDR 分支的透明
-        // Flutter surface 下平台视图（WebView）会白屏，切后台再回来才恢复。
-        // 「使用外部浏览器打开链接」本来就是给这类链接准备的，这里补上，
-        // 开着就直接交给系统浏览器，免得落在白屏的内置浏览器里。
-        if (Pref.openInBrowser) {
-          PageUtils.launchURL(uri.toString());
-        } else {
-          _toWebview(uri.toString(), off, parameters);
-        }
+        _toWebview(uri.toString(), off, parameters);
       }
     }
 
