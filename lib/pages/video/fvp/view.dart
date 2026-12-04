@@ -392,7 +392,7 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
           child: Row(
             children: [
               IconButton(
-                onPressed: _fullscreen ? _toggleFullscreen : Get.back,
+                onPressed: _toggleFullscreen,
                 icon: const Icon(Icons.arrow_back, color: Colors.white),
               ),
               Expanded(
