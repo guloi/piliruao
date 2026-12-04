@@ -6,7 +6,7 @@ import 'package:fvp/mdk.dart' as mdk;
 
 /// FVP（libmdk）播放内核的运行时配置。
 ///
-/// 只有设置里开启 FVP 时才注册插件；默认的 media_kit 路径完全不受影响。
+/// 视频播放固定使用 FVP；media_kit 仅作为音频/时间轴后端。
 /// 渲染目前走 FVP 的 OpenGL/SurfaceTexture 或 tunnel；Vulkan 在这里只作为
 /// 硬件解码器使用（FFmpeg hwcontext=vulkan），不是 Vulkan 渲染交换链。
 abstract final class FvpRuntime {
