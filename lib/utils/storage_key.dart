@@ -390,6 +390,9 @@ abstract final class SettingBoxKey {
   /// FVP：启用 MDK 的 HDR 输出（videoout.hdr）。
   static const String fvpHdrOutput = 'fvpHdrOutput';
 
+  /// FVP：解码器直接输出到 Surface（tunnel），减少 GPU 拷贝，4K/HDR 更接近直通。
+  static const String fvpTunnel = 'fvpTunnel';
+
   /// GitHub 设置同步：仓库（owner/repo）、分支、归档路径、Token、Pages 链接。
   static const String githubSyncRepo = 'githubSyncRepo',
       githubSyncBranch = 'githubSyncBranch',

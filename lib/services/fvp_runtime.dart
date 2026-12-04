@@ -30,6 +30,7 @@ abstract final class FvpRuntime {
     fvp.registerWith(
       options: {
         'video.decoders': videoDecoders,
+        'tunnel': Pref.fvpTunnel,
         'global': {'videoout.hdr': Pref.fvpHdrOutput ? 1 : 0},
       },
     );

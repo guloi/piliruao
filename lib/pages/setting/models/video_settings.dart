@@ -62,6 +62,14 @@ List<SettingsModel> get videoSettings => [
       defaultVal: true,
       onChanged: (value) => FvpRuntime.applyGlobal(),
     ),
+    SwitchModel(
+      title: 'FVP Surface 直通（tunnel）',
+      subtitle: '解码器直接输出到 Surface，减少 GPU 拷贝；4K/HDR 更接近直通，'
+          '快照和部分滤镜不可用。重开视频生效',
+      leading: const Icon(Icons.fullscreen),
+      setKey: SettingBoxKey.fvpTunnel,
+      defaultVal: false,
+    ),
   ],
   NormalModel(
     title: 'HDR / 杜比视界',

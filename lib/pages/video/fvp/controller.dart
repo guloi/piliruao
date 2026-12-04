@@ -77,10 +77,18 @@ class FvpPlaybackController extends ChangeNotifier {
         ..clear()
         ..addAll(videos.map((e) => e.id));
       final sorted = [...videos]..sort((a, b) => b.id.compareTo(a.id));
-      final video = sorted.firstWhere(
-        (e) => e.quality.isHdr,
-        orElse: () => sorted.first,
-      );
+      // 优先播用户选中的档位；选不到时再挑 HDR 或最高档。
+      final exact = sorted.where((e) => e.id == _quality).toList();
+      final video = exact.isNotEmpty
+          ? exact.first
+          : sorted.firstWhere(
+              (e) => e.quality.isHdr,
+              orElse: () => sorted.first,
+            );
+      // 请求的档位可能不被账号/设备支持，回落到实际选中的流。
+      if (!availableQualities.contains(_quality)) {
+        _quality = video.id;
+      }
       final audios = dash?.audio;
       final audio = (audios == null || audios.isEmpty) ? null : audios.first;
       final videoUrl = VideoUtils.getCdnUrl(video.playUrls);
@@ -109,7 +117,7 @@ class FvpPlaybackController extends ChangeNotifier {
       if (ret < 0) {
         throw StateError('FVP 打开失败（$ret）');
       }
-      await p.updateTexture();
+      await p.updateTexture(tunnel: Pref.fvpTunnel);
       p.state = mdk.PlaybackState.playing;
       durationMs = p.mediaInfo.duration;
       playing = true;

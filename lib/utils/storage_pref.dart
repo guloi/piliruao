@@ -1927,6 +1927,12 @@ abstract final class Pref {
   static set fvpHdrOutput(bool value) =>
       _setting.put(SettingBoxKey.fvpHdrOutput, value);
 
+  static bool get fvpTunnel =>
+      _setting.get(SettingBoxKey.fvpTunnel, defaultValue: false);
+
+  static set fvpTunnel(bool value) =>
+      _setting.put(SettingBoxKey.fvpTunnel, value);
+
   /// GitHub 设置同步：仓库（owner/repo）、分支、文件路径、Token、Pages 链接。
   static String get githubSyncRepo =>
       _setting.get(SettingBoxKey.githubSyncRepo, defaultValue: '');
