@@ -1908,13 +1908,6 @@ abstract final class Pref {
   static set hdrDebug(bool value) =>
       _setting.put(SettingBoxKey.hdrDebug, value);
 
-  /// 播放内核：'mediaKit'（默认）或 'fvp'（FVP + MDK）。
-  static String get playerCore =>
-      _setting.get(SettingBoxKey.playerCore, defaultValue: 'mediaKit');
-
-  static set playerCore(String value) =>
-      _setting.put(SettingBoxKey.playerCore, value);
-
   static String get fvpDecoder =>
       _setting.get(SettingBoxKey.fvpDecoder, defaultValue: 'auto');
 

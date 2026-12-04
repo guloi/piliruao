@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:PiliPlus/models/common/fvp_decoder.dart';
 import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:PiliPlus/models/common/video/video_decode_type.dart';
 import 'package:PiliPlus/pages/setting/models/gpu_next_settings.dart';
@@ -10,11 +9,8 @@ import 'package:PiliPlus/pages/setting/widgets/cdn_node_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/cdn_select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/ordered_multi_select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
-import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/audio_output_type.dart';
-import 'package:PiliPlus/plugin/pl_player/models/hdr_config.dart';
 import 'package:PiliPlus/plugin/pl_player/models/hwdec_type.dart';
-import 'package:PiliPlus/services/fvp_runtime.dart';
 import 'package:PiliPlus/services/service_locator.dart';
 import 'package:PiliPlus/utils/filtering_text.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -37,51 +33,11 @@ List<SettingsModel> get videoSettings => [
     defaultVal: true,
   ),
   NormalModel(
-    title: '播放内核',
-    getSubtitle: () => Pref.playerCore == 'fvp'
-        ? 'FVP + MDK（实验）：${FvpDecoder.fromValue(Pref.fvpDecoder).label}'
-              '，${Pref.fvpHdrOutput ? 'HDR 输出开' : 'HDR 输出关'}'
-              '${Pref.fvpTunnel ? '，Surface 直通' : ''}'
-        : 'media_kit（mpv）：当前默认内核',
-    leading: const Icon(Icons.memory),
-    onTap: _showPlayerCoreDialog,
-  ),
-  NormalModel(
     title: 'HDR / 杜比视界',
-    subtitle: Pref.playerCore == 'fvp'
-        ? 'FVP 的 HDR 选项；切换播放内核后 media_kit 专项设置会隐藏'
-        : 'HDR 直通、渲染后端、色调映射、解码方式与杜比视界兼容',
+    subtitle: 'FVP + MDK：HDR 输出、解码器、Surface 直通与杜比视界',
     leading: const Icon(Icons.hdr_strong),
     onTap: (_, _) => Get.toNamed('/hdrSetting'),
   ),
-  if (Platform.isAndroid && Pref.playerCore != 'fvp')
-    SplitModel(
-      normalModel: NormalModel(
-        title: '默认 gpu-next',
-        getSubtitle: () {
-          if (!Pref.defaultGpuNext) {
-            return '关闭：使用 MediaCodec / gpu 出画';
-          }
-          final api = GpuNextApi.fromValue(Pref.gpuNextApi);
-          if (api == GpuNextApi.opengl) {
-            return '已开启（渲染 API：OpenGL）：SDR 与 HDR / 杜比视界都走 '
-                'gpu-next OpenGL';
-          }
-          return Pref.gpuNextHdrMediaCodec
-              ? '已开启（渲染 API：${api.label}）：SDR 走 gpu-next，'
-                    'HDR / 杜比视界切回 MediaCodec'
-              : '已开启（渲染 API：${api.label}）：SDR 与 HDR / 杜比视界都走 '
-                    'gpu-next';
-        },
-        leading: const Icon(Icons.auto_awesome_outlined),
-      ),
-      switchModel: SwitchModel.split(
-        setKey: SettingBoxKey.defaultGpuNext,
-        defaultVal: false,
-        onChanged: (_) => PlPlayerController.instance?.applyHdrOptions(),
-        onTap: (_) => Get.toNamed('/gpuNextSetting'),
-      ),
-    ),
   const SwitchModel(
     title: '免登录1080P',
     subtitle: '免登录查看1080P视频',
@@ -281,32 +237,6 @@ List<SettingsModel> get videoSettings => [
     onTap: _showHwDecDialog,
   ),
 ];
-
-Future<void> _showPlayerCoreDialog(
-  BuildContext context,
-  VoidCallback setState,
-) async {
-  final res = await showDialog<String>(
-    context: context,
-    builder: (context) => SelectDialog<String>(
-      title: '播放内核',
-      value: Pref.playerCore,
-      values: const [
-        ('mediaKit', 'media_kit（mpv，默认）'),
-        ('fvp', 'FVP + MDK（实验）'),
-      ],
-    ),
-  );
-  if (res != null) {
-    await GStorage.setting.put(SettingBoxKey.playerCore, res);
-    if (res == 'fvp') {
-      try {
-        FvpRuntime.ensureRegistered();
-      } catch (_) {}
-    }
-    setState();
-  }
-}
 
 Future<void> _showCDNDialog(BuildContext context, VoidCallback setState) async {
   final res = await showDialog<CdnSelectResult>(

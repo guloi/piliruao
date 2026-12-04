@@ -80,6 +80,8 @@ import 'package:screen_brightness_platform_interface/screen_brightness_platform_
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:PiliPlus/plugin/pl_player/models/auto_audio_only_state.dart';
+import 'package:PiliPlus/services/fvp_runtime.dart';
+import 'package:PiliPlus/services/fvp_video_bridge.dart';
 
 typedef PlayCallback = Future<void>? Function();
 typedef PlayerInitCallback = Future<void> Function();
@@ -91,6 +93,15 @@ const bool _hdrVerboseLog = bool.fromEnvironment('HDR_VERBOSE_LOG');
 class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   Player? _videoPlayerController;
   VideoController? _videoController;
+  FvpVideoBridge? _fvpBridge;
+  bool _fvpSource = false;
+
+  FvpVideoBridge? get fvpBridge => _fvpBridge;
+
+  void _disposeFvpBridge() {
+    _fvpBridge?.dispose();
+    _fvpBridge = null;
+  }
 
   static PlPlayerController? _instance;
 
@@ -224,10 +235,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   String get bvid => _bvid!;
 
-  bool isCurrentVideoSource({
-    required String bvid,
-    required int cid,
-  }) =>
+  bool isCurrentVideoSource({required String bvid, required int cid}) =>
       dataStatus.value == DataStatus.loaded && _bvid == bvid && this.cid == cid;
 
   /// 视频播放速度
@@ -807,9 +815,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       if (_vulkanVoBlocked) {
         return _useHdrDirectFallback
             ? HdrBackend.mediacodecEmbed
-            : (_gpuNextGlUnavailable
-                  ? HdrBackend.gpu
-                  : HdrBackend.gpuNextGl);
+            : (_gpuNextGlUnavailable ? HdrBackend.gpu : HdrBackend.gpuNextGl);
       }
       return HdrBackend.gpuNext;
     }
@@ -817,6 +823,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   bool get _wantNativeSurface =>
+      !_fvpSource &&
       _hdrSurfaceRequested &&
       // mediacodec_embed 必须硬解；用户关掉硬解时退回纹理，避免黑屏。
       (_hdrOutputBackend != HdrBackend.mediacodecEmbed || Pref.enableHA);
@@ -1287,9 +1294,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         : SuperResolutionType.disable;
     superResolutionType.value = defaultSuperResolutionType;
     if (_videoPlayerController != null) {
-      unawaited(
-        setShader(defaultSuperResolutionType, _videoPlayerController!),
-      );
+      unawaited(setShader(defaultSuperResolutionType, _videoPlayerController!));
     }
 
     resetAllVideoPictureParameters(persist: false);
@@ -1297,10 +1302,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   int _normalizeVideoPictureParameter(num value) => value
       .round()
-      .clamp(
-        videoPictureParameterMin,
-        videoPictureParameterMax,
-      )
+      .clamp(videoPictureParameterMin, videoPictureParameterMax)
       .toInt();
 
   RxInt? _videoPictureParameterState(String property) => switch (property) {
@@ -1434,7 +1436,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           '\n播放几秒后再回到这里查看上次播放的快照。';
     }
     return [
-      if (_lastFullScreenSnapshot.isNotEmpty) '（全屏时的快照）\n$_lastFullScreenSnapshot',
+      if (_lastFullScreenSnapshot.isNotEmpty)
+        '（全屏时的快照）\n$_lastFullScreenSnapshot',
       if (_lastHdrSnapshot.isNotEmpty) '（最近一次快照）\n$_lastHdrSnapshot',
     ].join('\n\n');
   }
@@ -1570,8 +1573,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       if (native)
         '原生 Surface: wid=${_nativeWid ?? '-'}，'
             'SurfaceView 尺寸=${_nativeSurfaceSize == null ? '-' : '${_nativeSurfaceSize!.$1}x${_nativeSurfaceSize!.$2}'}',
-      if (Pref.hdrDebug &&
-          (_lastProbeMean != null || _lastProbeError != null))
+      if (Pref.hdrDebug && (_lastProbeMean != null || _lastProbeError != null))
         '直通画面采样: mean=$_lastProbeMean / max=$_lastProbeMax / '
             'size=$_lastProbeSize / error=$_lastProbeError / '
             'bright=$_lastProbeBright（mean≈0 表示 Surface 全黑）',
@@ -1782,6 +1784,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   /// 设置页修改 HDR / 杜比视界选项后调用，使参数立即作用于当前播放器。
   void applyHdrOptions() {
+    // FVP 桥接时 HDR/解码选项由 FvpRuntime 处理，media_kit 只播音频。
+    if (_fvpBridge != null) return;
     final player = _videoPlayerController;
     if (player == null) return;
     final hdrSurface = nativeSurfaceMode.value;
@@ -2027,13 +2031,11 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     _hdrLog(
       '[HDR] Vulkan VO unavailable ($reason), fallback to ${target.name}',
     );
-    SmartDialog.showToast(
-      switch (target) {
-        HdrBackend.mediacodecEmbed => 'Vulkan 输出不可用，已回退到 MediaCodec 直通',
-        HdrBackend.gpu => 'Vulkan 输出不可用，已回退到 gpu',
-        _ => 'Vulkan 输出不可用，已回退到 ${target.label}',
-      },
-    );
+    SmartDialog.showToast(switch (target) {
+      HdrBackend.mediacodecEmbed => 'Vulkan 输出不可用，已回退到 MediaCodec 直通',
+      HdrBackend.gpu => 'Vulkan 输出不可用，已回退到 gpu',
+      _ => 'Vulkan 输出不可用，已回退到 ${target.label}',
+    });
     _vulkanCheckTimer?.cancel();
     _vulkanCheckTimer = null;
     _nativeProbeTimer?.cancel();
@@ -2551,9 +2553,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     // gpu-next 与 gpu-next-gl 的 vo 都是 gpu-next，只有 gpu-api 不同；
     // 只比较 vo 会导致切换后端后仍沿用旧的 Vulkan/OpenGL 上下文。
     final needVo =
-        _appliedWid != wid ||
-        _appliedVo != vo ||
-        _appliedBackend != backend;
+        _appliedWid != wid || _appliedVo != vo || _appliedBackend != backend;
     try {
       if (!needVo && _appliedSurfaceSize != eff) {
         player.setProperty('android-surface-size', '${eff.$1}x${eff.$2}');
@@ -2687,10 +2687,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         // android GL context 会挑 10bit EGLConfig 并声明同样的 dataspace；
         // 两者都向 libplacebo 声明 preferred_csp，显示端才会真正进入 HDR。
         properties['options/android-vulkan-hdr'] =
-            hdrSurface &&
-                backend.isGpuNext &&
-                isHdrSource &&
-                !isHdrVividSource
+            hdrSurface && backend.isGpuNext && isHdrSource && !isHdrVividSource
             ? 'yes'
             : 'no';
         if (backend.isGpuNext) {
@@ -2813,6 +2810,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     try {
       _processing = true;
       _sourceGeneration++;
+      _fvpSource = FvpRuntime.enabled && dataSource is NetworkSource;
       // 新片源前先释放旧的 Media3 DoVi 播放器。
       _releaseDoviPlayer();
       // 换 P、换集、换清晰度都是一次新的 setDataSource：清掉上一部分源
@@ -2825,6 +2823,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       // gpu-next 的 libplacebo 能直接解析 DoVi RPU；此时让 mpv 出画，
       // Media3 只作为 mediacodec_embed / 传统 gpu 的实验兜底。
       _useMedia3Dovi =
+          !_fvpSource &&
           isDolbyVisionProfile5 &&
           Pref.media3Dovi &&
           !backend.supportsDolbyVision;
@@ -2943,6 +2942,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         }
         _removeListeners();
         _setVideoController(null);
+        _disposeFvpBridge();
         _videoPlayerController?.dispose();
         _videoPlayerController = null;
         return;
@@ -2967,6 +2967,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         await _initializePlayer();
       } else {
         await _initializePlayer();
+        await _setupFvpBridge(dataSource, seekTo);
         onInit?.call();
       }
     } catch (err, stackTrace) {
@@ -3053,6 +3054,29 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     _mpvVoLog.add('$stamp $line');
     if (_mpvVoLog.length > _mpvVoLogLimit) _mpvVoLog.removeAt(0);
     _hdrLog('[HDR][vo-log] $line');
+  }
+
+  /// FVP 开关下：media_kit 只保留音频/时间轴，视频轨交给 FVP 纹理。
+  Future<void> _setupFvpBridge(DataSource dataSource, Duration? seekTo) async {
+    _disposeFvpBridge();
+    if (!_fvpSource) return;
+    final player = _videoPlayerController;
+    if (player == null || dataSource is! NetworkSource) return;
+    try {
+      final bridge = FvpVideoBridge(
+        mediaKit: player,
+        videoUrl: dataSource.videoSource,
+        startMs: seekTo?.inMilliseconds ?? 0,
+      );
+      await bridge.init();
+      _fvpBridge = bridge;
+      // 画面已由 FVP 出，media_kit 不再解视频，避免抢解码器/重复出画。
+      player.setProperty('vid', 'no');
+    } catch (e) {
+      _hdrLog('[FVP] video bridge failed: $e');
+      _disposeFvpBridge();
+      player.setProperty('vid', 'auto');
+    }
   }
 
   Future<Player> _initPlayer() async {
@@ -3272,6 +3296,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   /// 绑定），运行中只改 vo 会拿不到帧；这里销毁旧播放器，再用 setDataSource
   /// 记下的快照重新打开同一个片源。
   Future<void> _rebuildOutput() async {
+    if (_fvpSource) return;
     if (_rebuildingOutput) return;
     final reload = _reloadSource;
     final player = _videoPlayerController;
@@ -3288,6 +3313,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       // 保留已经挂上的原生 SurfaceView：重建后仍要在同一块 Surface 上出画。
       _resetNativeSurfaceState(keepSurface: true);
       _setVideoController(null);
+      _disposeFvpBridge();
       _videoPlayerController = null;
       nativeSurfaceMode.value = _wantNativeSurface || _useMedia3Dovi;
       try {
@@ -3315,6 +3341,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   ///
   /// 因此只在 SDR ↔ HDR 切换时重建，普通换集、换 P 不受影响。
   Future<void> _switchOutputIfNeeded() async {
+    if (_fvpSource) return;
     final wantNative = _wantNativeSurface || _useMedia3Dovi;
     final player = _videoPlayerController;
     if (player == null) {
@@ -3335,6 +3362,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     _fullScreenSnapshotTimer?.cancel();
     _resetNativeSurfaceState();
     _setVideoController(null);
+    _disposeFvpBridge();
     _videoPlayerController = null;
     nativeSurfaceMode.value = wantNative;
     // 先让 Flutter 把视频控件切到新的出画方式（纹理 ↔ 原生占位），
@@ -3449,11 +3477,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     // 打开的文件上生效。
     player.setProperty('hwdec', _resolveHwdec() ?? 'no');
     await player.open(
-      Media(
-        video,
-        start: seekTo,
-        extras: extras.isEmpty ? null : extras,
-      ),
+      Media(video, start: seekTo, extras: extras.isEmpty ? null : extras),
       play: false,
     );
     // 换 P / 换集时 mpv 播放器是复用的，视频轨必须保持关闭：画面只由 Media3
@@ -3535,10 +3559,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   void _startWakeLockTimer() {
     _wakeLockTimer?.cancel();
-    _wakeLockTimer = Timer(
-      const Duration(milliseconds: 500),
-      _stopWakeLock,
-    );
+    _wakeLockTimer = Timer(const Duration(milliseconds: 500), _stopWakeLock);
   }
 
   void _stopWakeLockTimer() {
@@ -4250,9 +4271,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   void onForwardBackward(Duration duration) {
-    seekTo(
-      duration.clamp(Duration.zero, videoPlayerController!.state.duration),
-    ).whenComplete(play);
+    seekTo(duration.clamp(Duration.zero, videoPlayerController!.state.duration))
+        .whenComplete(play);
   }
 
   void doubleTapFuc(DoubleTapType type) {
@@ -4593,10 +4613,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     } else {
       // 点播：vid=no
       try {
-        _videoPlayerController?.setProperty(
-          'file-local-options/vid',
-          'no',
-        );
+        _videoPlayerController?.setProperty('file-local-options/vid', 'no');
       } catch (_) {
         onlyPlayAudio.value = false;
         _autoAudioState = AutoAudioOnlyState.idle;
@@ -4952,6 +4969,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     _resetNativeSurfaceState();
     _setVideoController(null);
     _sourceGeneration++;
+    _disposeFvpBridge();
+    _fvpSource = false;
     _videoPlayerController?.dispose();
     _videoPlayerController = null;
     _activeVideoContextKey = null;

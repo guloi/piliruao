@@ -39,6 +39,7 @@ import 'package:PiliPlus/pages/video/post_panel/popup_menu_text.dart';
 import 'package:PiliPlus/pages/video/post_panel/view.dart';
 import 'package:PiliPlus/pages/video/widgets/header_control.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
+import 'package:PiliPlus/plugin/pl_player/widgets/fvp_video_texture.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/native_video_surface.dart';
 import 'package:PiliPlus/plugin/pl_player/models/bottom_control_type.dart';
 import 'package:PiliPlus/plugin/pl_player/models/data_status.dart';
@@ -2609,6 +2610,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   child: Obx(
                     () {
                       final videoFit = plPlayerController.videoFit.value;
+                      final fvpBridge = plPlayerController.fvpBridge;
                       // 几何镜像：改这里的 FittedBox / flip / Transform 结构要同步 DanmakuMaskGeometry
                       return Transform.flip(
                         // 镜像同样无法作用到原生 SurfaceView，HDR 模式下由控制器重置。
@@ -2627,6 +2629,11 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                               ? NativeVideoSurface(
                                   controller: plPlayerController,
                                   aspectRatio: videoFit.aspectRatio,
+                                )
+                              : fvpBridge != null
+                              ? FvpVideoTexture(
+                                  bridge: fvpBridge,
+                                  fit: videoFit.boxFit,
                                 )
                               : videoController == null
                               ? const SizedBox.shrink()

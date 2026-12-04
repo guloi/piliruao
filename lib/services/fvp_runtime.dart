@@ -1,4 +1,5 @@
 import 'package:PiliPlus/models/common/fvp_decoder.dart';
+import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:fvp/fvp.dart' as fvp;
 import 'package:fvp/mdk.dart' as mdk;
@@ -11,7 +12,8 @@ import 'package:fvp/mdk.dart' as mdk;
 abstract final class FvpRuntime {
   static bool _registered = false;
 
-  static bool get enabled => Pref.playerCore == 'fvp';
+  /// 固定使用 FVP；保留 getter 让桥接层/守卫逻辑可读。
+  static bool get enabled => true;
 
   /// FVP 的视频解码器优先级。
   ///
@@ -40,6 +42,23 @@ abstract final class FvpRuntime {
       },
     );
     _registered = true;
+  }
+
+  /// B 站 CDN 播放所需的请求头（Referer/UA/Cookie）。
+  static Future<String> httpHeaders() async {
+    var cookieHeader = '';
+    try {
+      final cookies = await Accounts.main.cookieJar.loadForRequest(
+        Uri.parse('https://www.bilibili.com'),
+      );
+      if (cookies.isNotEmpty) {
+        cookieHeader =
+            'Cookie: ${cookies.map((e) => '${e.name}=${e.value}').join('; ')}\r\n';
+      }
+    } catch (_) {}
+    return 'Referer: https://www.bilibili.com/\r\n'
+        'User-Agent: Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36\r\n'
+        '$cookieHeader';
   }
 
   /// 对已经创建的 FVP 播放器应用当前设置。

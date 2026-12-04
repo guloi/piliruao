@@ -700,9 +700,15 @@ Android 12+ 在 Flutter 首帧之前显示 splash，于是先白一下。现在�
 
 ## 十一、FVP + MDK 播放内核（实验）
 
-「设置 → 音视频设置 → 播放内核」可以把视频播放从 media_kit 切到 FVP（`fvp` +
-libmdk）。开关关闭时完全走原来的 media_kit 路径；开启后视频跳转进入
-`/fvpVideo`，由 MDK 负责解码和出画，HDR 设置页会切换为 MDK 选项。
+视频播放固定使用 FVP（`fvp` + libmdk），不再提供 media_kit 播放内核开关。
+仍然进入原视频详情页，原有 UI、弹幕、评论、分P 和手势都保留，只把视频帧换成
+FVP 纹理：
+
+- media_kit 只保留音频、时间轴和原有控制逻辑（`vid=no`，不解视频帧）；
+- FVP 播放视频轨并输出 Texture，进度定期校正到 media_kit 音频时钟；
+- FVP 视频打开失败时自动恢复 media_kit 视频轨，不影响原页面。
+
+HDR 设置页在 FVP 内核下会切换为 MDK 选项。
 
 - **FVP HDR 输出**：MDK `videoout.hdr`，由显示端能力决定是否真正 HDR。
 - **FVP 解码器**：可选自动 / MediaCodec / Vulkan / FFmpeg。Vulkan 使用
@@ -714,5 +720,4 @@ libmdk）。开关关闭时完全走原来的 media_kit 路径；开启后视频
 - FVP 播放请求会带 B 站 Referer/User-Agent/Cookie；打开失败会在页面上提供
   「切回 media_kit 播放」。
 
-当前 FVP 页只覆盖单个 UGC / PGC 视频的基础播放，弹幕、评论、分P 和播放列表
-仍由 media_kit 页承担。
+当前是「media_kit 音频 + FVP 视频」的混合内核；音频仍走 media_kit/mpv。

@@ -381,9 +381,6 @@ abstract final class SettingBoxKey {
       allowAv = 'allowAv';
   static const String hdrDebug = 'hdrDebug';
 
-  /// 播放内核：'mediaKit'（默认）或 'fvp'（FVP + MDK）。
-  static const String playerCore = 'playerCore';
-
   /// FVP 视频解码器：auto / mediacodec / vulkan / ffmpeg。
   static const String fvpDecoder = 'fvpDecoder';
 

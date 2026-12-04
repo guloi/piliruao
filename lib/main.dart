@@ -107,12 +107,10 @@ void main() async {
     DeviceUtils.exitApp();
   }
   ScaledWidgetsFlutterBinding.instance.scaleFactor = Pref.uiScale;
-  // FVP 内核需要尽早注册 video_player/mdk 平台实现；默认 media_kit 不触碰。
-  if (FvpRuntime.enabled) {
-    try {
-      FvpRuntime.ensureRegistered();
-    } catch (_) {}
-  }
+  // 播放内核固定为 FVP，尽早注册 video_player/mdk 平台实现。
+  try {
+    FvpRuntime.ensureRegistered();
+  } catch (_) {}
   await Future.wait([
     _initDownPath(),
     _initTmpPath(),
