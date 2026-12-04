@@ -38,6 +38,21 @@ class FvpPlaybackController extends ChangeNotifier {
 
   int get textureId => player?.textureId.value ?? -1;
 
+  double? get aspectRatio {
+    final video = player?.mediaInfo.video;
+    if (video == null || video.isEmpty) return null;
+    var w = video.first.codec.width;
+    var h = video.first.codec.height;
+    if (w <= 0 || h <= 0) return null;
+    final rotation = video.first.rotation;
+    if (rotation == 90 || rotation == 270) {
+      final tmp = w;
+      w = h;
+      h = tmp;
+    }
+    return w / h;
+  }
+
   void _notify() {
     if (!_disposed) notifyListeners();
   }
@@ -134,9 +149,9 @@ class FvpPlaybackController extends ChangeNotifier {
       if (ret < 0) {
         throw StateError('FVP 打开失败（$ret）');
       }
-      final textureId = await p.updateTexture(
-        tunnel: Pref.fvpTunnel,
-      ).timeout(const Duration(seconds: 10), onTimeout: () => -1);
+      final textureId = await p
+          .updateTexture(tunnel: Pref.fvpTunnel)
+          .timeout(const Duration(seconds: 10), onTimeout: () => -1);
       if (textureId < 0) {
         throw StateError('视频纹理创建失败');
       }

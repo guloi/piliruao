@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:PiliPlus/pages/video/fvp/controller.dart';
@@ -9,9 +10,10 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
-/// 条件启用的 FVP 播放页：设置里把播放内核切成 FVP 后，视频跳转会走这里。
+/// 条件启用的 FVP 播放页。
 ///
-/// 这是第一版播放页，保留基础播放能力；弹幕、评论、分P 等仍由后续阶段接入。
+/// 视觉与交互参照原有播放器：黑色底、顶部标题、底部渐变控制栏、点击显隐、
+/// 双击播放/暂停；HDR/Vulkan 解码由 FVP 设置控制。
 class FvpVideoPage extends StatefulWidget {
   const FvpVideoPage({super.key});
 
@@ -24,6 +26,9 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
   double _seekValue = 0;
   bool _dragging = false;
   bool _fullscreen = false;
+  bool _showControls = true;
+  Timer? _hideTimer;
+  bool _wasPlaying = false;
 
   @override
   void initState() {
@@ -33,15 +38,46 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
     )..addListener(_onChanged);
     WakelockPlus.enable();
     _controller.load();
+    _bumpControls();
   }
 
   void _onChanged() {
     if (!mounted) return;
+    if (_controller.playing != _wasPlaying) {
+      _wasPlaying = _controller.playing;
+      _bumpControls();
+    }
     setState(() {});
+  }
+
+  void _bumpControls() {
+    _hideTimer?.cancel();
+    if (!_showControls) {
+      setState(() => _showControls = true);
+    }
+    if (!_controller.playing) return;
+    _hideTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _showControls = false);
+    });
+  }
+
+  void _toggleControls() {
+    if (_showControls) {
+      _hideTimer?.cancel();
+      setState(() => _showControls = false);
+    } else {
+      _bumpControls();
+    }
+  }
+
+  void _togglePlay() {
+    _controller.togglePlay();
+    _bumpControls();
   }
 
   @override
   void dispose() {
+    _hideTimer?.cancel();
     WakelockPlus.disable();
     _controller
       ..removeListener(_onChanged)
@@ -84,87 +120,114 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
   @override
   Widget build(BuildContext context) {
     final player = _controller.player;
-    final duration = _controller.durationMs;
-    final position = _controller.positionMs;
-    final max = duration > 0 ? duration.toDouble() : 1.0;
+    final max = _controller.durationMs > 0
+        ? _controller.durationMs.toDouble()
+        : 1.0;
     final value = _dragging
         ? _seekValue
-        : position.toDouble().clamp(0.0, max).toDouble();
+        : _controller.positionMs.toDouble().clamp(0.0, max).toDouble();
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _topBar(),
-            Expanded(
-              child: AnimatedBuilder(
-                animation: _controller,
-                builder: (context, _) {
-                  if (_controller.loading) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (_controller.error != null) {
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              _controller.error!,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: Colors.white70),
-                            ),
-                            const SizedBox(height: 16),
-                            FilledButton(
-                              onPressed: () {
-                                _controller.loading = true;
-                                _controller.load();
-                              },
-                              child: const Text('重试'),
-                            ),
-                            TextButton(
-                              onPressed: () {
-                                Pref.playerCore = 'mediaKit';
-                                Get.offNamed(
-                                  '/videoV',
-                                  arguments: _controller.args,
-                                );
-                              },
-                              child: const Text('切回 media_kit 播放'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }
-                  if (player == null) {
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (player != null)
+            Center(
+              child: ValueListenableBuilder<int?>(
+                valueListenable: player.textureId,
+                builder: (context, textureId, _) {
+                  if (textureId == null || textureId < 0) {
                     return const SizedBox.shrink();
                   }
-                  return GestureDetector(
-                    onTap: _controller.togglePlay,
-                    child: Center(
-                      child: ValueListenableBuilder<int?>(
-                        valueListenable: player.textureId,
-                        builder: (context, textureId, _) {
-                          if (textureId == null || textureId < 0) {
-                            return const CircularProgressIndicator();
-                          }
-                          return AspectRatio(
-                            aspectRatio: 16 / 9,
-                            child: Texture(textureId: textureId),
-                          );
-                        },
-                      ),
-                    ),
+                  final ratio = _controller.aspectRatio;
+                  if (ratio == null) {
+                    return Texture(textureId: textureId);
+                  }
+                  return AspectRatio(
+                    aspectRatio: ratio,
+                    child: Texture(textureId: textureId),
                   );
                 },
               ),
+            )
+          else
+            const ColoredBox(color: Colors.black),
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _toggleControls,
+              onDoubleTap: _togglePlay,
             ),
-            AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) => _controls(value, max),
+          ),
+          if (_controller.loading)
+            const Center(child: CircularProgressIndicator()),
+          if (_controller.error != null) _errorView(),
+          if (_controller.playing == false &&
+              !_controller.loading &&
+              _controller.error == null)
+            Center(
+              child: GestureDetector(
+                onTap: _togglePlay,
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.35),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.play_arrow,
+                    color: Colors.white,
+                    size: 42,
+                  ),
+                ),
+              ),
+            ),
+          AnimatedOpacity(
+            opacity: _showControls ? 1 : 0,
+            duration: const Duration(milliseconds: 180),
+            child: IgnorePointer(
+              ignoring: !_showControls,
+              child: Stack(children: [_topBar(), _bottomBar(value, max)]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _errorView() {
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.72),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              _controller.error!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white70, fontSize: 13),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () {
+                _controller.loading = true;
+                _controller.load();
+              },
+              child: const Text('重试'),
+            ),
+            TextButton(
+              onPressed: () {
+                Pref.playerCore = 'mediaKit';
+                Get.offNamed('/videoV', arguments: _controller.args);
+              },
+              child: const Text('切回 media_kit 播放'),
             ),
           ],
         ),
@@ -173,124 +236,189 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
   }
 
   Widget _topBar() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: Get.back,
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
+    return Align(
+      alignment: Alignment.topCenter,
+      child: Container(
+        padding: const EdgeInsets.only(top: 8, bottom: 24),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xCC000000), Color(0x00000000)],
           ),
-          Expanded(
-            child: Text(
-              _controller.title ?? 'FVP 播放',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 15),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              PageUtils.handleWebview(
-                'https://www.bilibili.com/video/${_controller.bvid}',
-              );
-            },
-            child: const Text('网页'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _controls(double value, double max) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Slider(
-            value: value.clamp(0.0, max).toDouble(),
-            max: max,
-            onChanged: (v) {
-              _dragging = true;
-              _seekValue = v;
-              setState(() {});
-            },
-            onChangeEnd: (v) {
-              _dragging = false;
-              _controller.seekTo(v.round());
-            },
-          ),
-          Row(
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Row(
             children: [
               IconButton(
-                onPressed: _controller.togglePlay,
-                icon: Icon(
-                  _controller.playing ? Icons.pause : Icons.play_arrow,
-                  color: Colors.white,
+                onPressed: Get.back,
+                icon: const Icon(Icons.arrow_back, color: Colors.white),
+              ),
+              Expanded(
+                child: Text(
+                  _controller.title ?? 'FVP 播放',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 15),
                 ),
               ),
-              Text(
-                '${_time(_controller.positionMs)} / ${_time(_controller.durationMs)}',
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-              const Spacer(),
-              if (_controller.availableQualities.isNotEmpty)
-                PopupMenuButton<int>(
-                  tooltip: '清晰度',
-                  initialValue: _controller.quality,
-                  onSelected: (qn) {
-                    _controller.setQuality(qn);
-                  },
-                  itemBuilder: (context) {
-                    final qualities = _controller.availableQualities.toList()
-                      ..sort((a, b) => b.compareTo(a));
-                    return [
-                      for (final qn in qualities)
-                        PopupMenuItem(
-                          value: qn,
-                          child: Text(_controller.qualityLabel(qn)),
-                        ),
-                    ];
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Text(
-                      _controller.qualityLabel(_controller.quality),
-                      style: const TextStyle(color: Colors.white70),
-                    ),
-                  ),
-                ),
-              PopupMenuButton<double>(
-                tooltip: '倍速',
-                initialValue: _controller.speed,
-                onSelected: _controller.setSpeed,
-                itemBuilder: (context) => const [
-                  PopupMenuItem(value: 0.5, child: Text('0.5x')),
-                  PopupMenuItem(value: 0.75, child: Text('0.75x')),
-                  PopupMenuItem(value: 1.0, child: Text('1.0x')),
-                  PopupMenuItem(value: 1.25, child: Text('1.25x')),
-                  PopupMenuItem(value: 1.5, child: Text('1.5x')),
-                  PopupMenuItem(value: 2.0, child: Text('2.0x')),
-                ],
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text(
-                    '${_controller.speed}x',
-                    style: const TextStyle(color: Colors.white70),
-                  ),
-                ),
-              ),
-              IconButton(
-                onPressed: _toggleFullscreen,
-                icon: Icon(
-                  _fullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
-                  color: Colors.white70,
+              TextButton(
+                onPressed: () {
+                  PageUtils.handleWebview(
+                    'https://www.bilibili.com/video/${_controller.bvid}',
+                  );
+                },
+                child: const Text(
+                  '网页',
+                  style: TextStyle(color: Colors.white70),
                 ),
               ),
             ],
           ),
-        ],
+        ),
+      ),
+    );
+  }
+
+  Widget _bottomBar(double value, double max) {
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Container(
+        padding: const EdgeInsets.only(top: 30),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.bottomCenter,
+            end: Alignment.topCenter,
+            colors: [Color(0xCC000000), Color(0x00000000)],
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 2,
+                  thumbShape: const RoundSliderThumbShape(
+                    enabledThumbRadius: 6,
+                  ),
+                  overlayShape: const RoundSliderOverlayShape(
+                    overlayRadius: 14,
+                  ),
+                  activeTrackColor: Colors.white,
+                  inactiveTrackColor: Colors.white30,
+                  thumbColor: Colors.white,
+                  overlayColor: Colors.white24,
+                ),
+                child: Slider(
+                  value: value.clamp(0.0, max).toDouble(),
+                  max: max,
+                  onChanged: (v) {
+                    _dragging = true;
+                    _seekValue = v;
+                    setState(() {});
+                  },
+                  onChangeEnd: (v) {
+                    _dragging = false;
+                    _controller.seekTo(v.round());
+                    _bumpControls();
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: _togglePlay,
+                      icon: Icon(
+                        _controller.playing ? Icons.pause : Icons.play_arrow,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Text(
+                      '${_time(_controller.positionMs)} / ${_time(_controller.durationMs)}',
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                    ),
+                    const Spacer(),
+                    if (_controller.availableQualities.isNotEmpty)
+                      _qualityButton(),
+                    _speedButton(),
+                    IconButton(
+                      onPressed: _toggleFullscreen,
+                      icon: Icon(
+                        _fullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _qualityButton() {
+    return PopupMenuButton<int>(
+      tooltip: '清晰度',
+      initialValue: _controller.quality,
+      color: Colors.black.withValues(alpha: 0.9),
+      onSelected: (qn) {
+        _controller.setQuality(qn);
+        _bumpControls();
+      },
+      itemBuilder: (context) {
+        final qualities = _controller.availableQualities.toList()
+          ..sort((a, b) => b.compareTo(a));
+        return [
+          for (final qn in qualities)
+            PopupMenuItem(
+              value: qn,
+              child: Text(
+                _controller.qualityLabel(qn),
+                style: const TextStyle(color: Colors.white, fontSize: 13),
+              ),
+            ),
+        ];
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Text(
+          _controller.qualityLabel(_controller.quality),
+          style: const TextStyle(color: Colors.white, fontSize: 13),
+        ),
+      ),
+    );
+  }
+
+  Widget _speedButton() {
+    return PopupMenuButton<double>(
+      tooltip: '倍速',
+      initialValue: _controller.speed,
+      color: Colors.black.withValues(alpha: 0.9),
+      onSelected: (v) {
+        _controller.setSpeed(v);
+        _bumpControls();
+      },
+      itemBuilder: (context) => const [
+        PopupMenuItem(value: 0.5, child: Text('0.5x')),
+        PopupMenuItem(value: 0.75, child: Text('0.75x')),
+        PopupMenuItem(value: 1.0, child: Text('1.0x')),
+        PopupMenuItem(value: 1.25, child: Text('1.25x')),
+        PopupMenuItem(value: 1.5, child: Text('1.5x')),
+        PopupMenuItem(value: 2.0, child: Text('2.0x')),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Text(
+          '${_controller.speed}x',
+          style: const TextStyle(color: Colors.white, fontSize: 13),
+        ),
       ),
     );
   }
