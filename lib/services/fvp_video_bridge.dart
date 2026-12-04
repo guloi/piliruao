@@ -29,7 +29,6 @@ class FvpVideoBridge {
   mdk.Player? _fvp;
   Timer? _syncTimer;
   StreamSubscription<bool>? _playingSub;
-  StreamSubscription<double>? _rateSub;
   bool _disposed = false;
 
   bool get ready => textureId.value != null;
@@ -86,14 +85,13 @@ class FvpVideoBridge {
           ? mdk.PlaybackState.playing
           : mdk.PlaybackState.paused;
     });
-    _rateSub = mediaKit.stream.rate.listen((rate) {
-      if (_disposed || _fvp == null) return;
-      _fvp!.playbackRate = rate;
-    });
+    player.playbackRate = mediaKit.state.rate;
     _syncTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
       final fvp = _fvp;
       if (_disposed || fvp == null) return;
-      final mediaPos = mediaKit.state.position.inMilliseconds;
+      final media = mediaKit.state;
+      fvp.playbackRate = media.rate;
+      final mediaPos = media.position.inMilliseconds;
       final fvpPos = fvp.position;
       if ((mediaPos - fvpPos).abs() > 400) {
         unawaited(fvp.seek(position: mediaPos));
@@ -106,7 +104,6 @@ class FvpVideoBridge {
     _syncTimer?.cancel();
     _syncTimer = null;
     _playingSub?.cancel();
-    _rateSub?.cancel();
     _fvp?.dispose();
     _fvp = null;
     textureId.dispose();
