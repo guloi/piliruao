@@ -381,6 +381,15 @@ abstract final class SettingBoxKey {
       allowAv = 'allowAv';
   static const String hdrDebug = 'hdrDebug';
 
+  /// 播放内核：'mediaKit'（默认）或 'fvp'（FVP + MDK）。
+  static const String playerCore = 'playerCore';
+
+  /// FVP：使用 Vulkan 硬件解码（FFmpeg hwcontext=vulkan）。
+  static const String fvpVulkanDecode = 'fvpVulkanDecode';
+
+  /// FVP：启用 MDK 的 HDR 输出（videoout.hdr）。
+  static const String fvpHdrOutput = 'fvpHdrOutput';
+
   /// GitHub 设置同步：仓库（owner/repo）、分支、归档路径、Token、Pages 链接。
   static const String githubSyncRepo = 'githubSyncRepo',
       githubSyncBranch = 'githubSyncBranch',

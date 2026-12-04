@@ -1,0 +1,50 @@
+import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:fvp/fvp.dart' as fvp;
+import 'package:fvp/mdk.dart' as mdk;
+
+/// FVP（libmdk）播放内核的运行时配置。
+///
+/// 只有设置里开启 FVP 时才注册插件；默认的 media_kit 路径完全不受影响。
+/// 渲染目前走 FVP 的 OpenGL/SurfaceTexture 或 tunnel；Vulkan 在这里只作为
+/// 硬件解码器使用（FFmpeg hwcontext=vulkan），不是 Vulkan 渲染交换链。
+abstract final class FvpRuntime {
+  static bool _registered = false;
+
+  static bool get enabled => Pref.playerCore == 'fvp';
+
+  /// FVP 的视频解码器优先级。
+  ///
+  /// Vulkan 解码适合支持 hwcontext=vulkan 的设备；失败会按列表继续回退到
+  /// AMediaCodec / 软解，不会因为一个解码器不可用就整段黑屏。
+  static List<String> get videoDecoders => Pref.fvpVulkanDecode
+      ? const [
+          'FFmpeg:hwcontext=vulkan:copy=1',
+          'AMediaCodec',
+          'FFmpeg',
+          'dav1d',
+        ]
+      : const ['AMediaCodec', 'FFmpeg', 'dav1d'];
+
+  static void ensureRegistered() {
+    if (!enabled || _registered) return;
+    fvp.registerWith(
+      options: {
+        'video.decoders': videoDecoders,
+        'global': {'videoout.hdr': Pref.fvpHdrOutput ? 1 : 0},
+      },
+    );
+    _registered = true;
+  }
+
+  /// 对已经创建的 FVP 播放器应用当前设置。
+  static void applyTo(mdk.Player player) {
+    if (!enabled) return;
+    player.videoDecoders = videoDecoders;
+    applyGlobal();
+  }
+
+  static void applyGlobal() {
+    if (!enabled) return;
+    mdk.setGlobalOption('videoout.hdr', Pref.fvpHdrOutput ? 1 : 0);
+  }
+}

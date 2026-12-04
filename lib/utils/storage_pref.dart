@@ -1908,6 +1908,25 @@ abstract final class Pref {
   static set hdrDebug(bool value) =>
       _setting.put(SettingBoxKey.hdrDebug, value);
 
+  /// 播放内核：'mediaKit'（默认）或 'fvp'（FVP + MDK）。
+  static String get playerCore =>
+      _setting.get(SettingBoxKey.playerCore, defaultValue: 'mediaKit');
+
+  static set playerCore(String value) =>
+      _setting.put(SettingBoxKey.playerCore, value);
+
+  static bool get fvpVulkanDecode =>
+      _setting.get(SettingBoxKey.fvpVulkanDecode, defaultValue: false);
+
+  static set fvpVulkanDecode(bool value) =>
+      _setting.put(SettingBoxKey.fvpVulkanDecode, value);
+
+  static bool get fvpHdrOutput =>
+      _setting.get(SettingBoxKey.fvpHdrOutput, defaultValue: true);
+
+  static set fvpHdrOutput(bool value) =>
+      _setting.put(SettingBoxKey.fvpHdrOutput, value);
+
   /// GitHub 设置同步：仓库（owner/repo）、分支、文件路径、Token、Pages 链接。
   static String get githubSyncRepo =>
       _setting.get(SettingBoxKey.githubSyncRepo, defaultValue: '');

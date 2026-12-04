@@ -5,6 +5,7 @@ import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/hdr_config.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/native_video_surface_channel.dart';
+import 'package:PiliPlus/services/fvp_runtime.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -38,6 +39,9 @@ class _HdrSettingsPageState extends State<HdrSettingsPage> {
 }
 
 List<SettingsModel> hdrSettings(VoidCallback setState) {
+  if (Pref.playerCore == 'fvp') {
+    return _fvpHdrSettings(setState);
+  }
   final bool hdrEnabled = Pref.enableHdr;
   return [
     _section('基础'),
@@ -192,6 +196,35 @@ List<SettingsModel> hdrSettings(VoidCallback setState) {
       ),
   ];
 }
+
+List<SettingsModel> _fvpHdrSettings(VoidCallback setState) => [
+  _section('FVP / MDK'),
+  SwitchModel(
+    title: 'FVP HDR 输出',
+    subtitle: '启用 MDK 的 videoout.hdr；是否真正输出 HDR 取决于显示端能力与片源',
+    leading: const Icon(Icons.hdr_on),
+    setKey: SettingBoxKey.fvpHdrOutput,
+    defaultVal: true,
+    onChanged: (value) {
+      FvpRuntime.applyGlobal();
+      setState();
+    },
+  ),
+  SwitchModel(
+    title: 'FVP Vulkan 硬件解码',
+    subtitle: 'FFmpeg hwcontext=vulkan 解码；失败自动回退 AMediaCodec / 软解。'
+        '这只改变解码器，不是 Vulkan 渲染交换链',
+    leading: const Icon(Icons.bolt),
+    setKey: SettingBoxKey.fvpVulkanDecode,
+    defaultVal: false,
+    onChanged: (value) {
+      FvpRuntime.applyGlobal();
+      setState();
+    },
+  ),
+  _hint('FVP 的画面通过 OpenGL/SurfaceTexture（或 tunnel）出画；'
+      'Vulkan 在这里作为解码后端使用。切回 media_kit 后，上面这些选项会隐藏。'),
+];
 
 WidgetModel _section(String title) => WidgetModel(
   searchTitle: title,

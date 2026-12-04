@@ -13,6 +13,7 @@ import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/audio_output_type.dart';
 import 'package:PiliPlus/plugin/pl_player/models/hdr_config.dart';
 import 'package:PiliPlus/plugin/pl_player/models/hwdec_type.dart';
+import 'package:PiliPlus/services/fvp_runtime.dart';
 import 'package:PiliPlus/services/service_locator.dart';
 import 'package:PiliPlus/utils/filtering_text.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -35,12 +36,42 @@ List<SettingsModel> get videoSettings => [
     defaultVal: true,
   ),
   NormalModel(
+    title: '播放内核',
+    getSubtitle: () => Pref.playerCore == 'fvp'
+        ? 'FVP + MDK（实验）：走 libmdk 解码与 OpenGL/SurfaceTexture 渲染，'
+              '${Pref.fvpVulkanDecode ? '已启用 Vulkan 解码' : '未启用 Vulkan 解码'}'
+        : 'media_kit（mpv）：当前默认内核',
+    leading: const Icon(Icons.memory),
+    onTap: _showPlayerCoreDialog,
+  ),
+  if (Pref.playerCore == 'fvp') ...[
+    SwitchModel(
+      title: 'FVP Vulkan 硬件解码',
+      subtitle: '使用 FFmpeg hwcontext=vulkan 解码，失败会自动回退 AMediaCodec / 软解；'
+          '需要设备与 FFmpeg 构建支持 Vulkan',
+      leading: const Icon(Icons.bolt),
+      setKey: SettingBoxKey.fvpVulkanDecode,
+      defaultVal: false,
+      onChanged: (value) => FvpRuntime.applyGlobal(),
+    ),
+    SwitchModel(
+      title: 'FVP HDR 输出',
+      subtitle: '启用 MDK 的 videoout.hdr；由显示端能力决定是否真正输出 HDR',
+      leading: const Icon(Icons.hdr_on),
+      setKey: SettingBoxKey.fvpHdrOutput,
+      defaultVal: true,
+      onChanged: (value) => FvpRuntime.applyGlobal(),
+    ),
+  ],
+  NormalModel(
     title: 'HDR / 杜比视界',
-    subtitle: 'HDR 直通、渲染后端、色调映射、解码方式与杜比视界兼容',
+    subtitle: Pref.playerCore == 'fvp'
+        ? 'FVP 的 HDR 选项；切换播放内核后 media_kit 专项设置会隐藏'
+        : 'HDR 直通、渲染后端、色调映射、解码方式与杜比视界兼容',
     leading: const Icon(Icons.hdr_strong),
     onTap: (_, _) => Get.toNamed('/hdrSetting'),
   ),
-  if (Platform.isAndroid)
+  if (Platform.isAndroid && Pref.playerCore != 'fvp')
     SplitModel(
       normalModel: NormalModel(
         title: '默认 gpu-next',
@@ -267,6 +298,30 @@ List<SettingsModel> get videoSettings => [
     onTap: _showHwDecDialog,
   ),
 ];
+
+Future<void> _showPlayerCoreDialog(
+  BuildContext context,
+  VoidCallback setState,
+) async {
+  final res = await showDialog<String>(
+    context: context,
+    builder: (context) => SelectDialog<String>(
+      title: '播放内核',
+      value: Pref.playerCore,
+      values: const [
+        ('mediaKit', 'media_kit（mpv，默认）'),
+        ('fvp', 'FVP + MDK（实验）'),
+      ],
+    ),
+  );
+  if (res != null) {
+    await GStorage.setting.put(SettingBoxKey.playerCore, res);
+    if (res == 'fvp') {
+      FvpRuntime.ensureRegistered();
+    }
+    setState();
+  }
+}
 
 Future<void> _showCDNDialog(BuildContext context, VoidCallback setState) async {
   final res = await showDialog<CdnSelectResult>(

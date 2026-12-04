@@ -1,0 +1,180 @@
+import 'dart:async';
+
+import 'package:PiliPlus/http/loading_state.dart';
+import 'package:PiliPlus/http/video.dart';
+import 'package:PiliPlus/models/common/video/video_type.dart';
+import 'package:PiliPlus/models/video/play/url.dart';
+import 'package:PiliPlus/services/fvp_runtime.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:PiliPlus/utils/video_utils.dart';
+import 'package:fvp/mdk.dart' as mdk;
+import 'package:flutter/foundation.dart';
+
+/// FVP（libmdk）播放适配层。
+///
+/// 只在设置里选择 FVP 时创建；media_kit 的 [PlPlayerController] 完全不参与。
+/// 目前覆盖播放/暂停、进度、音量、倍速和 HDR/Vulkan 解码选项，后续再把
+/// 弹幕、评论、分P 等能力接到这层上。
+class FvpPlaybackController extends ChangeNotifier {
+  FvpPlaybackController(this.args);
+
+  final Map args;
+
+  mdk.Player? player;
+  Timer? _timer;
+
+  bool loading = true;
+  String? error;
+  bool playing = false;
+  int positionMs = 0;
+  int durationMs = 0;
+  double volume = 1.0;
+  double speed = 1.0;
+
+  int get textureId => player?.textureId.value ?? -1;
+
+  String get bvid => (args['bvid'] as String?) ?? '';
+  int? get aid => args['aid'] as int?;
+  int? get cid => args['cid'] as int?;
+  String? get title => args['title'] as String?;
+
+  Future<void> load() async {
+    error = null;
+    loading = true;
+    notifyListeners();
+    try {
+      FvpRuntime.ensureRegistered();
+      final int? cid = this.cid;
+      if (cid == null) {
+        throw StateError('缺少 cid');
+      }
+      final int qn = Pref.enableHdr ? 125 : Pref.defaultVideoQa;
+      final res = await VideoHttp.videoUrl(
+        avid: aid,
+        bvid: bvid.isEmpty ? null : bvid,
+        cid: cid,
+        qn: qn,
+        tryLook: true,
+        videoType: (args['videoType'] as VideoType?) ?? VideoType.ugc,
+        epid: args['epId'],
+        seasonId: args['seasonId'],
+      );
+      final data = res.dataOrNull;
+      if (data == null) {
+        final message = res is Error ? res.errMsg : null;
+        throw StateError(message ?? '取流失败');
+      }
+      final dash = data.dash;
+      final videos = dash?.video;
+      if (videos == null || videos.isEmpty) {
+        throw StateError('没有可播放的视频流');
+      }
+      // 有 HDR / 杜比视界版本时优先选它，否则按清晰度降序。
+      final sorted = [...videos]..sort((a, b) => b.id.compareTo(a.id));
+      final video = sorted.firstWhere(
+        (e) => e.quality.isHdr,
+        orElse: () => sorted.first,
+      );
+      final audios = dash?.audio;
+      final audio = (audios == null || audios.isEmpty) ? null : audios.first;
+      final videoUrl = VideoUtils.getCdnUrl(video.playUrls);
+      final audioUrl = audio == null
+          ? null
+          : VideoUtils.getCdnUrl(audio.playUrls, isAudio: true);
+
+      player?.dispose();
+      final p = mdk.Player();
+      player = p;
+      FvpRuntime.applyTo(p);
+      // B 站 CDN 需要 Referer；部分 CDN 还要求 UA。
+      p.setProperty(
+        'avformat.headers',
+        'Referer: https://www.bilibili.com/\r\n'
+        'User-Agent: Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36',
+      );
+      p.media = videoUrl;
+      if (audioUrl != null) {
+        p.setMedia(audioUrl, mdk.MediaType.audio);
+      }
+      final ret = await p.prepare();
+      if (ret < 0) {
+        throw StateError('FVP 打开失败（$ret）');
+      }
+      await p.updateTexture();
+      p.state = mdk.PlaybackState.playing;
+      durationMs = p.mediaInfo.duration;
+      playing = true;
+      loading = false;
+      notifyListeners();
+      _startTimer();
+    } catch (e, s) {
+      loading = false;
+      error = '$e';
+      if (kDebugMode) debugPrint('FVP load failed: $s');
+      notifyListeners();
+    }
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      final p = player;
+      if (p == null) return;
+      positionMs = p.position;
+      if (p.mediaInfo.duration > 0) {
+        durationMs = p.mediaInfo.duration;
+      }
+      final state = p.state;
+      final nextPlaying = state == mdk.PlaybackState.playing;
+      if (nextPlaying != playing) {
+        playing = nextPlaying;
+      }
+      notifyListeners();
+    });
+  }
+
+  void togglePlay() {
+    final p = player;
+    if (p == null) return;
+    if (p.state == mdk.PlaybackState.playing) {
+      p.state = mdk.PlaybackState.paused;
+      playing = false;
+    } else {
+      p.state = mdk.PlaybackState.playing;
+      playing = true;
+    }
+    notifyListeners();
+  }
+
+  Future<void> seekTo(int ms) async {
+    final p = player;
+    if (p == null || ms < 0) return;
+    positionMs = ms;
+    notifyListeners();
+    await p.seek(position: ms);
+  }
+
+  void setVolume(double value) {
+    final p = player;
+    if (p == null) return;
+    volume = value.clamp(0, 1);
+    p.volume = volume;
+    notifyListeners();
+  }
+
+  void setSpeed(double value) {
+    final p = player;
+    if (p == null) return;
+    speed = value;
+    p.playbackRate = value;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    player?.dispose();
+    player = null;
+    super.dispose();
+  }
+}
