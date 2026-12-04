@@ -96,7 +96,10 @@ class FvpPlaybackController extends ChangeNotifier {
       if (audioUrl != null) {
         p.setMedia(audioUrl, mdk.MediaType.audio);
       }
-      final ret = await p.prepare();
+      final ret = await p.prepare().timeout(
+        const Duration(seconds: 20),
+        onTimeout: () => -1,
+      );
       if (ret < 0) {
         throw StateError('FVP 打开失败（$ret）');
       }
@@ -108,6 +111,8 @@ class FvpPlaybackController extends ChangeNotifier {
       notifyListeners();
       _startTimer();
     } catch (e, s) {
+      player?.dispose();
+      player = null;
       loading = false;
       error = '$e';
       if (kDebugMode) debugPrint('FVP load failed: $s');
