@@ -406,12 +406,30 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
         _bumpControls();
       },
       itemBuilder: (context) => const [
-        PopupMenuItem(value: 0.5, child: Text('0.5x')),
-        PopupMenuItem(value: 0.75, child: Text('0.75x')),
-        PopupMenuItem(value: 1.0, child: Text('1.0x')),
-        PopupMenuItem(value: 1.25, child: Text('1.25x')),
-        PopupMenuItem(value: 1.5, child: Text('1.5x')),
-        PopupMenuItem(value: 2.0, child: Text('2.0x')),
+        PopupMenuItem(
+          value: 0.5,
+          child: Text('0.5x', style: TextStyle(color: Colors.white)),
+        ),
+        PopupMenuItem(
+          value: 0.75,
+          child: Text('0.75x', style: TextStyle(color: Colors.white)),
+        ),
+        PopupMenuItem(
+          value: 1.0,
+          child: Text('1.0x', style: TextStyle(color: Colors.white)),
+        ),
+        PopupMenuItem(
+          value: 1.25,
+          child: Text('1.25x', style: TextStyle(color: Colors.white)),
+        ),
+        PopupMenuItem(
+          value: 1.5,
+          child: Text('1.5x', style: TextStyle(color: Colors.white)),
+        ),
+        PopupMenuItem(
+          value: 2.0,
+          child: Text('2.0x', style: TextStyle(color: Colors.white)),
+        ),
       ],
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
