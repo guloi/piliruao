@@ -371,7 +371,14 @@ document.addEventListener('click', function(e) {
                   clearCache: true,
                   javaScriptEnabled: true,
                   forceDark: ForceDark.AUTO,
-                  useHybridComposition: true,
+                  // HDR 分支的 Activity 用 BackgroundMode.transparent：Flutter
+                  // 画在置顶的半透明 SurfaceView 上，而 Hybrid Composition 会把
+                  // 平台视图（连同它上面的 Flutter 层）放进普通窗口视图层级，
+                  // 于是被置顶的 Flutter surface 盖住——页面打开后内容一片空白，
+                  // 切一次后台再回来（SurfaceControl 重建）才恢复。改用
+                  // Texture Layer Hybrid Composition，网页先画进 Flutter 纹理，
+                  // 再由 Flutter 合成，叠在透明 surface 上就能立刻显示。
+                  useHybridComposition: false,
                   algorithmicDarkeningAllowed: true,
                   useShouldOverrideUrlLoading: true,
                   userAgent: userAgent,
