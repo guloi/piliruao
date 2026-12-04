@@ -473,7 +473,7 @@ mpv 客户端的日志级别由 `PlayerConfiguration.logLevel` 决定（默认 r
 视频**才生效；对话框里的内容仍是打开那一刻抓的，重开视频后再看才是新级别的输出。
 
 诊断里的「mpv 日志: 要求 <级别>，已收到 …」那一行是按 level 统计的到达计数
-（关闭诊断时级别固定 error，也会照实显示）：
+（关闭诊断时不再统计、不显示；级别固定 error 仅用于自动回退，不打印也不写入诊断）：
 如果 `v` 一直是 0，问题在 media_kit / libmpv 没放开，而不是这边的
 过滤条件写错了（早先版本确实按关键字把 libplacebo 的行误杀过一轮）。
 
@@ -620,8 +620,9 @@ PixelCopy 加显示端复查。所以统一由一个总开关控制：「设置 
 
 * 开：记录 VO / 交换链日志与 level 到达计数、每 5 秒一次的快照、全屏稳定 1.8s 后的
   PixelCopy 采样与显示端复查，mpv 日志等级按诊断对话框右上角选的来；
-* 关：以上全部停止，`hdrDebugInfo` 只保留实时读取的 mpv 属性，mpv 日志等级固定
-  `error`（VO 初始化失败的自动回退仍依赖 error 行，不受影响）。
+* 关：不记录、不输出任何 HDR 日志（包括 `[HDR]` 打印、mpv 日志/错误缓存、VO 日志、
+  快照时间线与 PixelCopy 采样），`hdrDebugInfo` 只保留实时读取的 mpv 属性。mpv 日志
+  等级固定 `error` 仅用于 VO 初始化失败的自动回退，不再写入诊断或打印。
 
 开关立即生效（`PlPlayerController.refreshHdrDiagnostics()` 会立刻启停快照定时器、
 清空已收集的时间线），只有 mpv 日志等级要重开视频——它只在 `Player.create` 时下发。

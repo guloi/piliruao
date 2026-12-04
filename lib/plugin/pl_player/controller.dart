@@ -710,6 +710,12 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   /// 而不是过滤条件写错了。
   final Map<String, int> _mpvLogLevelCounts = {};
 
+  /// HDR 诊断关闭时不输出任何 HDR 日志；开关打开后才打印。
+  void _hdrLog(String message) {
+    if (!Pref.hdrDebug) return;
+    debugPrint(message);
+  }
+
   /// 「默认 gpu-next」总开关：SDR 片源也走 gpu-next（libplacebo）渲染。
   ///
   /// 仅 Android 生效：桌面端由 media_kit 直接使用 libmpv 的渲染管线，
@@ -1430,6 +1436,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   ///
   /// 设置页会在打开时销毁播放页，所以不能依赖 [PlPlayerController.instance]。
   static String get lastHdrInfo {
+    if (!Pref.hdrDebug) {
+      return '诊断未开启：不记录、不输出 HDR 日志。'
+          '\n需要排查时先打开「启用 HDR 诊断」，再播放视频查看实时参数。';
+    }
     if (_lastHdrSnapshot.isEmpty && _lastFullScreenSnapshot.isEmpty) {
       return '播放器尚未初始化。\n请先播放一个视频（播放中无法打开设置页），'
           '\n播放几秒后再回到这里查看上次播放的快照。';
@@ -1562,8 +1572,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         : '是（${isDolbyVisionProfile5 ? 'profile 5' : 'profile 8'}）';
     return [
       if (!Pref.hdrDebug)
-        '诊断记录未开启（设置 → HDR / 杜比视界 → 启用 HDR 诊断）：'
-            '下面只有实时读取的 mpv 参数，VO 日志与快照时间线为空',
+        '诊断未开启：不记录、不输出任何 HDR 日志，'
+            '下面只有实时读取的 mpv 参数',
       '出画路径: ${native ? 'SurfaceView(HDR)' : 'Texture(8bit)'}',
       if (_useMedia3Dovi)
         '真 DoVi 解码: Media3 / ExoPlayer（视频 + 音频），'
@@ -1571,11 +1581,12 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       if (native)
         '原生 Surface: wid=${_nativeWid ?? '-'}，'
             'SurfaceView 尺寸=${_nativeSurfaceSize == null ? '-' : '${_nativeSurfaceSize!.$1}x${_nativeSurfaceSize!.$2}'}',
-      if (_lastProbeMean != null || _lastProbeError != null)
+      if (Pref.hdrDebug &&
+          (_lastProbeMean != null || _lastProbeError != null))
         '直通画面采样: mean=$_lastProbeMean / max=$_lastProbeMax / '
             'size=$_lastProbeSize / error=$_lastProbeError / '
             'bright=$_lastProbeBright（mean≈0 表示 Surface 全黑）',
-      if (_lastProbeShown != null)
+      if (Pref.hdrDebug && _lastProbeShown != null)
         '直通 SurfaceView: shown=$_lastProbeShown / vis=$_lastProbeVisibility / '
             'alpha=$_lastProbeAlpha / parent=$_lastProbeParent / '
             'windowColorMode=$_lastProbeWindowColorMode',
@@ -1610,13 +1621,14 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       '窗口 HDR 预切: ${_windowHdrRequested ? '是' : '否'} / '
           '实际 colorMode=${_windowHdrColorMode ?? '-'}'
           '(${_windowColorModeLabel ?? '?'})',
-      if (_colorModeTimeline.isNotEmpty)
+      if (Pref.hdrDebug && _colorModeTimeline.isNotEmpty)
         '窗口色彩模式时间线:\n${_colorModeTimeline.join('\n')}',
       // 半分辨率实验开关本身也要记下来：开着却没生效时，尺寸日志能看出端倪。
       '全屏半分辨率出画: ${Pref.hdrFullScreenHalfRes ? '开' : '关'}'
           ' / 当前写入尺寸=$_surfaceSizeText',
       if (_displayHdrInfo != null) _displayHdrLabel(_displayHdrInfo!),
-      if (_hdrSelfCheckNote != null) '全屏 HDR 自检: $_hdrSelfCheckNote',
+      if (Pref.hdrDebug && _hdrSelfCheckNote != null)
+        '全屏 HDR 自检: $_hdrSelfCheckNote',
       '杜比视界: $doviLabel',
       'dither: ${read('dither')}',
       'HDR 开关: ${Pref.enableHdr ? '开' : '关'}，'
@@ -1628,12 +1640,14 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       if (native && _renderBackend.isGpuNext)
         'HDR 输出选项（android-vulkan-hdr）: ${read('options/android-vulkan-hdr')}'
             '（"-" 表示当前 libmpv 没有 android-vulkan-hdr 补丁，需重建）',
-      if (_lastFallbackReason != null) '自动回退原因: $_lastFallbackReason',
-      if (_mpvErrorLog.isNotEmpty) 'mpv 错误: ${_mpvErrorLog.last}',
-      // 关闭诊断时日志等级被固定成 error（见 docs/hdr.md 7.9），这里照实写。
-      'mpv 日志: 要求 ${Pref.hdrDebug ? Pref.logLevelType.label : 'error（诊断关闭）'}，已收到 '
-          '${_mpvLogLevelCounts.entries.map((e) => '${e.key}=${e.value}').join(' ')}',
-      if (_mpvVoLog.isNotEmpty)
+      if (Pref.hdrDebug && _lastFallbackReason != null)
+        '自动回退原因: $_lastFallbackReason',
+      if (Pref.hdrDebug && _mpvErrorLog.isNotEmpty)
+        'mpv 错误: ${_mpvErrorLog.last}',
+      if (Pref.hdrDebug)
+        'mpv 日志: 要求 ${Pref.logLevelType.label}，已收到 '
+            '${_mpvLogLevelCounts.entries.map((e) => '${e.key}=${e.value}').join(' ')}',
+      if (Pref.hdrDebug && _mpvVoLog.isNotEmpty)
         'mpv VO 日志（最近 ${_mpvVoLog.length} 条，--- 开头是应用侧动作）:\n'
             '${_mpvVoLog.join('\n')}',
       '片源判定: ${isHdrSource ? (isDolbyVisionSource ? 'HDR / 杜比视界' : (isHdrVividSource ? 'HDR Vivid' : 'HDR')) : 'SDR'}',
@@ -1653,8 +1667,25 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       _fullScreenSnapshotTimer = null;
       _nativeProbeTimer?.cancel();
       _nativeProbeTimer = null;
+      _mpvErrorLog.clear();
       _mpvVoLog.clear();
       _mpvLogLevelCounts.clear();
+      _colorModeTimeline.clear();
+      _lastHdrSnapshot = '';
+      _lastFullScreenSnapshot = '';
+      _lastProbeMean = null;
+      _lastProbeMax = null;
+      _lastProbeBright = null;
+      _lastProbeShown = null;
+      _lastProbeVisibility = null;
+      _lastProbeAlpha = null;
+      _lastProbeParent = null;
+      _lastProbeWindowColorMode = null;
+      _lastProbeError = null;
+      _lastProbeSize = null;
+      _displayHdrInfo = null;
+      _hdrSelfCheckNote = null;
+      _lastFallbackReason = null;
       return;
     }
     if (_videoPlayerController != null) _startHdrSnapshot();
@@ -1674,10 +1705,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       // 全屏与半屏分开存：退出全屏后的快照不能覆盖全屏故障态。
       if (isFullScreen.value) {
         _lastFullScreenSnapshot = info;
-        debugPrint('[HDR] fullscreen snapshot\n$info');
+        _hdrLog('[HDR] fullscreen snapshot\n$info');
       } else {
         _lastHdrSnapshot = info;
-        debugPrint('[HDR] snapshot\n$info');
+        _hdrLog('[HDR] snapshot\n$info');
       }
     });
   }
@@ -1718,10 +1749,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         final info = hdrDebugInfo;
         if (isFullScreen.value) {
           _lastFullScreenSnapshot = info;
-          debugPrint('[HDR] fullscreen snapshot\n$info');
+          _hdrLog('[HDR] fullscreen snapshot\n$info');
         } else {
           _lastHdrSnapshot = info;
-          debugPrint('[HDR] snapshot\n$info');
+          _hdrLog('[HDR] snapshot\n$info');
         }
       }());
     });
@@ -1754,7 +1785,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         ? '全屏后窗口色彩模式=$colorLabel($colorMode) hdr=$displayHdr，'
               '若画面同时变暗，请把这份快照反馈'
         : null;
-    debugPrint(
+    _hdrLog(
       '[HDR] fullscreen check colorMode=$colorMode displayHdr=$displayHdr '
       'suspect=$suspect',
     );
@@ -1979,7 +2010,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (_gpuNextGlUnavailable) return;
     _gpuNextGlUnavailable = true;
     _lastFallbackReason = reason;
-    debugPrint('[HDR] gpu-next OpenGL VO unavailable ($reason)');
+    _hdrLog('[HDR] gpu-next OpenGL VO unavailable ($reason)');
     SmartDialog.showToast('gpu-next OpenGL 输出不可用，已回退到 gpu（SDR）');
     _vulkanCheckTimer?.cancel();
     _vulkanCheckTimer = null;
@@ -2004,7 +2035,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     // 回退目标必须在标记置位之后再算：杜比视界 profile 5 会按「回退方式」
     // 决定交给 MediaCodec 直通还是留在 gpu-next OpenGL。
     final target = _renderBackend;
-    debugPrint(
+    _hdrLog(
       '[HDR] Vulkan VO unavailable ($reason), fallback to ${target.name}',
     );
     SmartDialog.showToast(
@@ -2059,7 +2090,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         configured = player.getProperty('vo-configured');
       } catch (_) {}
       if (configured == 'yes') {
-        debugPrint('[HDR] 忽略瞬时 VO 报错: $line');
+        _hdrLog('[HDR] 忽略瞬时 VO 报错: $line');
         return;
       }
       _fallbackFromVulkan(line);
@@ -2082,7 +2113,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         configured = player.getProperty('vo-configured');
       } catch (_) {}
       if (configured == 'yes') {
-        debugPrint('[HDR] 忽略瞬时 VO 报错: $line');
+        _hdrLog('[HDR] 忽略瞬时 VO 报错: $line');
         return;
       }
       _fallbackFromGpuNextVulkanTexture(line);
@@ -2095,7 +2126,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   /// 下一次加载视频时 [VideoController] 会按 gpu 重建。
   void _fallbackFromGpuNextTexture(String reason) {
     if (_gpuNextTextureUnavailable) return;
-    debugPrint('[HDR] gpu-next texture unavailable ($reason), fallback to gpu');
+    _hdrLog('[HDR] gpu-next texture unavailable ($reason), fallback to gpu');
     _gpuNextTextureUnavailable = true;
     _lastFallbackReason = reason;
     SmartDialog.showToast('gpu-next 输出不可用，已回退到 gpu');
@@ -2160,7 +2191,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   /// 下一次加载视频时 [VideoController] 会按 OpenGL 重建。
   void _fallbackFromGpuNextVulkanTexture(String reason) {
     if (_gpuNextVulkanTextureUnavailable) return;
-    debugPrint(
+    _hdrLog(
       '[HDR] gpu-next vulkan texture unavailable ($reason), fallback to OpenGL',
     );
     _gpuNextVulkanTextureUnavailable = true;
@@ -2206,7 +2237,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     final windowColorMode = (data?['windowColorMode'] as num?)?.toInt();
     final probeError = data?['error'] as String?;
     final probeSize = data?['size'] as String?;
-    debugPrint(
+    _hdrLog(
       '[HDR] probe mean=$mean max=$max bright=$bright '
       'shown=$shown vis=$visibility alpha=$alpha parent=$parent '
       'windowColorMode=$windowColorMode size=$probeSize error=$probeError',
@@ -2225,7 +2256,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     // 显示端是否真的进了 HDR，是「面板有没有被激发」最直接的判据。
     final display = await NativeVideoSurfaceChannel.hdrDisplayInfo();
     if (display != null) _displayHdrInfo = display;
-    debugPrint(
+    _hdrLog(
       '[HDR] display hdr=${display?['hdr']} '
       'colorMode=${display?['colorMode']} '
       'maxLuminance=${display?['maxLuminance']} '
@@ -2255,7 +2286,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         !isHdrVividSource;
     if (!force && wanted == _windowHdrRequested) return;
     _windowHdrRequested = wanted;
-    debugPrint(
+    _hdrLog(
       '[HDR] window color mode=$wanted backend=${backend.value} '
       'hdr=$isHdrSource dovi=$isDolbyVisionSource media3=$_useMedia3Dovi',
     );
@@ -2278,12 +2309,12 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         '--- windowHdr=$enabled applied=$mode'
         '(${_windowColorModeLabel ?? '?'})',
       );
-      debugPrint(
+      _hdrLog(
         '[HDR] window color mode=$enabled applied=$mode '
         'label=$_windowColorModeLabel',
       );
     } catch (e) {
-      debugPrint('[HDR] setWindowHdr failed: $e');
+      _hdrLog('[HDR] setWindowHdr failed: $e');
     }
   }
 
@@ -2299,7 +2330,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       _colorModeTimeline.add('--- $tag=$label(${mode ?? '-'})');
       if (_colorModeTimeline.length > 16) _colorModeTimeline.removeAt(0);
     } catch (e) {
-      debugPrint('[HDR] windowColorMode failed: $e');
+      _hdrLog('[HDR] windowColorMode failed: $e');
     }
   }
 
@@ -2564,7 +2595,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         _appliedVo = vo;
         _appliedBackend = backend;
       }
-      debugPrint(
+      _hdrLog(
         [
           '[HDR] nativeSurface vo=$vo',
           'wid=$wid',
@@ -2643,7 +2674,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           try {
             player.setProperty(entry.key, entry.value);
           } catch (e) {
-            debugPrint('[HDR] reset ${entry.key} failed: $e');
+            _hdrLog('[HDR] reset ${entry.key} failed: $e');
           }
         }
       }
@@ -2718,14 +2749,14 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
               backend == HdrBackend.mediacodecEmbed ? 'yes' : 'no';
         }
       }
-      debugPrint('[HDR] properties: $properties');
+      _hdrLog('[HDR] properties: $properties');
       for (final entry in properties.entries) {
         // 逐个写入：某个属性在当前 libmpv 构建上不存在时，不能影响其余
         // HDR 参数（尤其是 gpu-api/gpu-context）。
         try {
           player.setProperty(entry.key, entry.value);
         } catch (e) {
-          debugPrint('[HDR] set ${entry.key} failed: $e');
+          _hdrLog('[HDR] set ${entry.key} failed: $e');
         }
       }
     } catch (_) {
@@ -3032,7 +3063,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     final stamp = DateTime.now().toIso8601String().substring(11, 23);
     _mpvVoLog.add('$stamp $line');
     if (_mpvVoLog.length > _mpvVoLogLimit) _mpvVoLog.removeAt(0);
-    debugPrint('[HDR][vo-log] $line');
+    _hdrLog('[HDR][vo-log] $line');
   }
 
   Future<Player> _initPlayer() async {
@@ -3046,7 +3077,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     final opt = {
       'video-sync': Pref.videoSync,
       if (Platform.isAndroid) 'ao': Pref.audioOutput,
-      if (_hdrVerboseLog) ...{
+      if (_hdrVerboseLog && Pref.hdrDebug) ...{
         'log-file': '/sdcard/Android/data/com.kus.piliruao/files/mpv.log',
         'msg-level': 'all=v',
       },
@@ -3068,7 +3099,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     // create 时上报 surfaceCreated，清掉 wid 后不会再收到第二次回调。
     _resetNativeSurfaceState(keepSurface: true);
     _nativeSurfaceReady = nativeSurfaceMode.value ? Completer<void>() : null;
-    debugPrint(
+    _hdrLog(
       '[HDR] init: enable=${Pref.enableHdr} direct=${Pref.hdrSurface} '
       'hdrSource=$isHdrSource surface=${nativeSurfaceMode.value} '
       'vo=${nativeSurfaceMode.value ? _renderBackend.vo : '-'} '
@@ -3078,7 +3109,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     final hwdec = _resolveHwdec();
 
     // 诊断关闭时固定 error：info/v 会把 mpv 的每条日志都送过 MethodChannel，
-    // 只有排查 HDR 出画时才需要。VO 初始化失败的自动回退靠 error 行，不受影响。
+    // 只有排查 HDR 出画时才需要。error 行只用于 VO 初始化失败的自动回退，
+    // 不再打印，也不写入诊断缓存。
     final mpvLogLevel = !Pref.hdrDebug
         ? MPVLogLevel.error
         : switch (Pref.logLevelType) {
@@ -3124,9 +3156,11 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       }
       if (log.level != 'error' && log.level != 'fatal') return;
       final line = '${log.prefix}: ${log.text}';
-      _mpvErrorLog.add(line);
-      if (_mpvErrorLog.length > 8) _mpvErrorLog.removeAt(0);
-      debugPrint('[HDR][mpv-log] $line');
+      if (Pref.hdrDebug) {
+        _mpvErrorLog.add(line);
+        if (_mpvErrorLog.length > 8) _mpvErrorLog.removeAt(0);
+        _hdrLog('[HDR][mpv-log] $line');
+      }
       if (!log.prefix.startsWith('vo')) return;
       final text = log.text.toLowerCase();
       if (!(text.contains('vulkan') ||
@@ -3146,7 +3180,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
     // 渲染后端出错（例如 EGL 10bit 配置创建失败）会在这里出现，便于排查黑屏
     player.stream.error.listen((event) {
-      debugPrint('[HDR][mpv-error] $event');
+      _hdrLog('[HDR][mpv-error] $event');
       final message = event.toString().toLowerCase();
       if (message.contains('video_out') ||
           message.contains('spir-v') ||
@@ -3257,7 +3291,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     final generation = _sourceGeneration;
     final seekTo = player.state.position;
     final wasPlaying = player.state.playing;
-    debugPrint('[HDR] rebuild player for new output backend');
+    _hdrLog('[HDR] rebuild player for new output backend');
     try {
       _removeListeners();
       _hdrSnapshotTimer?.cancel();
@@ -3272,12 +3306,12 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       } catch (_) {}
       if (generation != _sourceGeneration) {
         // 这期间已经切了分P / 换集，旧片源的重建作废。
-        debugPrint('[HDR] skip rebuild: source changed');
+        _hdrLog('[HDR] skip rebuild: source changed');
         return;
       }
       await reload(seekTo, wasPlaying);
     } catch (e) {
-      debugPrint('[HDR] rebuild player failed: ${e}');
+      _hdrLog('[HDR] rebuild player failed: ${e}');
     } finally {
       _rebuildingOutput = false;
     }
@@ -3306,7 +3340,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       return;
     }
 
-    debugPrint('[HDR] output switch: native=$wantNative');
+    _hdrLog('[HDR] output switch: native=$wantNative');
     _removeListeners();
     _hdrSnapshotTimer?.cancel();
     _fullScreenSnapshotTimer?.cancel();
@@ -3452,7 +3486,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       _applyNativeSurface(target: player);
     }
     applyVideoPictureParameters(player);
-    debugPrint(
+    _hdrLog(
       '[HDR] open: hdrSource=$isHdrSource surface=${nativeSurfaceMode.value} '
       'hwdec=${_resolveHwdec()} platform=${Platform.isAndroid ? 'android' : 'desktop'}',
     );
