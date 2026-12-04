@@ -5,6 +5,7 @@ import 'package:PiliPlus/http/video.dart';
 import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:PiliPlus/models/common/video/video_type.dart';
 import 'package:PiliPlus/models/video/play/url.dart';
+import 'package:PiliPlus/models_new/video/video_detail/data.dart';
 import 'package:PiliPlus/services/fvp_runtime.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -28,6 +29,7 @@ class FvpPlaybackController extends ChangeNotifier {
 
   bool loading = true;
   String? error;
+  VideoDetailData? intro;
   late int _quality = Pref.enableHdr ? 125 : Pref.defaultVideoQa;
   final Set<int> availableQualities = {};
   bool playing = false;
@@ -66,6 +68,7 @@ class FvpPlaybackController extends ChangeNotifier {
     error = null;
     loading = true;
     _notify();
+    unawaited(_loadIntro());
     try {
       FvpRuntime.ensureRegistered();
       final int? cid = this.cid;
@@ -173,6 +176,16 @@ class FvpPlaybackController extends ChangeNotifier {
       if (kDebugMode) debugPrint('FVP load failed: $s');
       _notify();
     }
+  }
+
+  Future<void> _loadIntro() async {
+    if (bvid.isEmpty) return;
+    try {
+      final res = await VideoHttp.videoIntro(bvid: bvid);
+      if (_disposed) return;
+      intro = res.dataOrNull;
+      if (intro != null) _notify();
+    } catch (_) {}
   }
 
   Future<LoadingState<PlayUrlModel>> _fetchVideo(int qn) {

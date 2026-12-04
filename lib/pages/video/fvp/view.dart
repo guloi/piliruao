@@ -12,8 +12,8 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// 条件启用的 FVP 播放页。
 ///
-/// 视觉与交互参照原有播放器：黑色底、顶部标题、底部渐变控制栏、点击显隐、
-/// 双击播放/暂停；HDR/Vulkan 解码由 FVP 设置控制。
+/// 竖屏时参照原视频详情页：上方播放器，下方标题/UP/简介；全屏时是原播放器
+/// 风格的黑色控制层。HDR/Vulkan 解码由 FVP 设置控制。
 class FvpVideoPage extends StatefulWidget {
   const FvpVideoPage({super.key});
 
@@ -92,7 +92,10 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
   }
 
   Future<void> _toggleFullscreen() async {
-    if (!Platform.isAndroid && !Platform.isIOS) return;
+    if (!Platform.isAndroid && !Platform.isIOS) {
+      setState(() => _fullscreen = !_fullscreen);
+      return;
+    }
     _fullscreen = !_fullscreen;
     await SystemChrome.setEnabledSystemUIMode(
       _fullscreen ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
@@ -119,7 +122,6 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
 
   @override
   Widget build(BuildContext context) {
-    final player = _controller.player;
     final max = _controller.durationMs > 0
         ? _controller.durationMs.toDouble()
         : 1.0;
@@ -127,73 +129,211 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
         ? _seekValue
         : _controller.positionMs.toDouble().clamp(0.0, max).toDouble();
 
+    if (_fullscreen) {
+      return Scaffold(
+        backgroundColor: Colors.black,
+        body: _player(value, max, isFullscreen: true),
+      );
+    }
+
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        fit: StackFit.expand,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: _appBar(),
+      body: Column(
         children: [
-          if (player != null)
-            Center(
-              child: ValueListenableBuilder<int?>(
-                valueListenable: player.textureId,
-                builder: (context, textureId, _) {
-                  if (textureId == null || textureId < 0) {
-                    return const SizedBox.shrink();
-                  }
-                  final ratio = _controller.aspectRatio;
-                  if (ratio == null) {
-                    return Texture(textureId: textureId);
-                  }
-                  return AspectRatio(
-                    aspectRatio: ratio,
-                    child: Texture(textureId: textureId),
-                  );
-                },
-              ),
-            )
-          else
-            const ColoredBox(color: Colors.black),
-          Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _toggleControls,
-              onDoubleTap: _togglePlay,
-            ),
+          AspectRatio(
+            aspectRatio: (_controller.aspectRatio ?? 16 / 9)
+                .clamp(0.5, 3.0)
+                .toDouble(),
+            child: _player(value, max, isFullscreen: false),
           ),
-          if (_controller.loading)
-            const Center(child: CircularProgressIndicator()),
-          if (_controller.error != null) _errorView(),
-          if (_controller.playing == false &&
-              !_controller.loading &&
-              _controller.error == null)
-            Center(
-              child: GestureDetector(
-                onTap: _togglePlay,
-                child: Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.35),
-                    shape: BoxShape.circle,
+          Expanded(child: _infoPanel()),
+        ],
+      ),
+    );
+  }
+
+  AppBar _appBar() {
+    return AppBar(
+      backgroundColor: Colors.black,
+      foregroundColor: Colors.white,
+      title: Text(
+        _controller.title ?? 'FVP 播放',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      actions: [
+        PopupMenuButton<String>(
+          tooltip: '更多',
+          onSelected: (value) {
+            switch (value) {
+              case 'mediaKit':
+                Pref.playerCore = 'mediaKit';
+                Get.offNamed('/videoV', arguments: _controller.args);
+                break;
+              case 'web':
+                PageUtils.handleWebview(
+                  'https://www.bilibili.com/video/${_controller.bvid}',
+                );
+                break;
+            }
+          },
+          itemBuilder: (context) => const [
+            PopupMenuItem(value: 'mediaKit', child: Text('切回 media_kit 播放')),
+            PopupMenuItem(value: 'web', child: Text('网页打开')),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _infoPanel() {
+    final intro = _controller.intro;
+    final title = intro?.title ?? _controller.title ?? 'FVP 播放';
+    final owner = intro?.owner?.name;
+    final view = intro?.stat?.view;
+    final desc = intro?.desc;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+      children: [
+        Text(
+          title,
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+        ),
+        if (owner != null || view != null) ...[
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              if (owner != null)
+                Text(
+                  owner,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
-                  child: const Icon(
-                    Icons.play_arrow,
-                    color: Colors.white,
-                    size: 42,
+                ),
+              if (owner != null && view != null) const SizedBox(width: 12),
+              if (view != null)
+                Text(
+                  '$view 播放',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.outline,
                   ),
+                ),
+            ],
+          ),
+        ],
+        if (desc != null && desc.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text(
+            desc,
+            maxLines: 6,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13, height: 1.5),
+          ),
+        ],
+        const SizedBox(height: 16),
+        const Divider(height: 1),
+        const SizedBox(height: 12),
+        Text(
+          'FVP + MDK 播放（实验）',
+          style: TextStyle(
+            fontSize: 12,
+            color: Theme.of(context).colorScheme.outline,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '评论、弹幕和分P仍由 media_kit 页提供。',
+          style: TextStyle(
+            fontSize: 12,
+            color: Theme.of(context).colorScheme.outline,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton(
+            onPressed: () {
+              Pref.playerCore = 'mediaKit';
+              Get.offNamed('/videoV', arguments: _controller.args);
+            },
+            child: const Text('切回 media_kit 查看评论/弹幕'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _player(double value, double max, {required bool isFullscreen}) {
+    final player = _controller.player;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (player != null)
+          Center(
+            child: ValueListenableBuilder<int?>(
+              valueListenable: player.textureId,
+              builder: (context, textureId, _) {
+                if (textureId == null || textureId < 0) {
+                  return const SizedBox.shrink();
+                }
+                final ratio = _controller.aspectRatio;
+                if (ratio == null) {
+                  return Texture(textureId: textureId);
+                }
+                return AspectRatio(
+                  aspectRatio: ratio,
+                  child: Texture(textureId: textureId),
+                );
+              },
+            ),
+          )
+        else
+          const ColoredBox(color: Colors.black),
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _toggleControls,
+            onDoubleTap: _togglePlay,
+          ),
+        ),
+        if (_controller.loading)
+          const Center(child: CircularProgressIndicator()),
+        if (_controller.error != null) _errorView(),
+        if (_controller.playing == false &&
+            !_controller.loading &&
+            _controller.error == null)
+          Center(
+            child: GestureDetector(
+              onTap: _togglePlay,
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.35),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.play_arrow,
+                  color: Colors.white,
+                  size: 42,
                 ),
               ),
             ),
-          AnimatedOpacity(
-            opacity: _showControls ? 1 : 0,
-            duration: const Duration(milliseconds: 180),
-            child: IgnorePointer(
-              ignoring: !_showControls,
-              child: Stack(children: [_topBar(), _bottomBar(value, max)]),
+          ),
+        AnimatedOpacity(
+          opacity: _showControls ? 1 : 0,
+          duration: const Duration(milliseconds: 180),
+          child: IgnorePointer(
+            ignoring: !_showControls,
+            child: Stack(
+              children: [if (isFullscreen) _topBar(), _bottomBar(value, max)],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -252,7 +392,7 @@ class _FvpVideoPageState extends State<FvpVideoPage> {
           child: Row(
             children: [
               IconButton(
-                onPressed: Get.back,
+                onPressed: _fullscreen ? _toggleFullscreen : Get.back,
                 icon: const Icon(Icons.arrow_back, color: Colors.white),
               ),
               Expanded(
