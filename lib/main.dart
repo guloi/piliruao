@@ -15,6 +15,7 @@ import 'package:PiliPlus/services/account_service.dart';
 import 'package:PiliPlus/services/download/download_folder_service.dart';
 import 'package:PiliPlus/services/download/download_library_service.dart';
 import 'package:PiliPlus/services/download/download_service.dart';
+import 'package:PiliPlus/services/fvp_runtime.dart';
 import 'package:PiliPlus/services/logger.dart';
 import 'package:PiliPlus/services/route_stack_observer.dart';
 import 'package:PiliPlus/services/service_locator.dart';
@@ -106,6 +107,12 @@ void main() async {
     DeviceUtils.exitApp();
   }
   ScaledWidgetsFlutterBinding.instance.scaleFactor = Pref.uiScale;
+  // FVP 内核需要尽早注册 video_player/mdk 平台实现；默认 media_kit 不触碰。
+  if (FvpRuntime.enabled) {
+    try {
+      FvpRuntime.ensureRegistered();
+    } catch (_) {}
+  }
   await Future.wait([
     _initDownPath(),
     _initTmpPath(),
@@ -382,10 +389,7 @@ class MyApp extends StatelessWidget {
         child: child!,
       );
     }
-    return BackDetector(
-      onBack: _onBack,
-      child: child,
-    );
+    return BackDetector(onBack: _onBack, child: child);
   }
 
   /// from [DynamicColorBuilderState.initPlatformState]
