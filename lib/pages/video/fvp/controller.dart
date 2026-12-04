@@ -24,6 +24,7 @@ class FvpPlaybackController extends ChangeNotifier {
 
   mdk.Player? player;
   Timer? _timer;
+  bool _disposed = false;
 
   bool loading = true;
   String? error;
@@ -37,6 +38,10 @@ class FvpPlaybackController extends ChangeNotifier {
 
   int get textureId => player?.textureId.value ?? -1;
 
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
   String get bvid => (args['bvid'] as String?) ?? '';
   int? get aid => args['aid'] as int?;
   int? get cid => args['cid'] as int?;
@@ -45,7 +50,7 @@ class FvpPlaybackController extends ChangeNotifier {
   Future<void> load() async {
     error = null;
     loading = true;
-    notifyListeners();
+    _notify();
     try {
       FvpRuntime.ensureRegistered();
       final int? cid = this.cid;
@@ -63,6 +68,7 @@ class FvpPlaybackController extends ChangeNotifier {
         epid: args['epId'],
         seasonId: args['seasonId'],
       );
+      if (_disposed) return;
       final data = res.dataOrNull;
       if (data == null) {
         final message = res is Error ? res.errMsg : null;
@@ -98,6 +104,7 @@ class FvpPlaybackController extends ChangeNotifier {
           : VideoUtils.getCdnUrl(audio.playUrls, isAudio: true);
 
       player?.dispose();
+      FvpRuntime.applyGlobal();
       final p = mdk.Player();
       player = p;
       FvpRuntime.applyTo(p);
@@ -122,6 +129,10 @@ class FvpPlaybackController extends ChangeNotifier {
       if (audioUrl != null) {
         p.setMedia(audioUrl, mdk.MediaType.audio);
       }
+      if (_disposed) {
+        p.dispose();
+        return;
+      }
       final ret = await p.prepare().timeout(
         const Duration(seconds: 20),
         onTimeout: () => -1,
@@ -130,11 +141,15 @@ class FvpPlaybackController extends ChangeNotifier {
         throw StateError('FVP 打开失败（$ret）');
       }
       await p.updateTexture(tunnel: Pref.fvpTunnel);
+      if (_disposed) {
+        p.dispose();
+        return;
+      }
       p.state = mdk.PlaybackState.playing;
       durationMs = p.mediaInfo.duration;
       playing = true;
       loading = false;
-      notifyListeners();
+      _notify();
       _startTimer();
     } catch (e, s) {
       player?.dispose();
@@ -142,7 +157,7 @@ class FvpPlaybackController extends ChangeNotifier {
       loading = false;
       error = '$e';
       if (kDebugMode) debugPrint('FVP load failed: $s');
-      notifyListeners();
+      _notify();
     }
   }
 
@@ -160,7 +175,7 @@ class FvpPlaybackController extends ChangeNotifier {
       if (nextPlaying != playing) {
         playing = nextPlaying;
       }
-      notifyListeners();
+      _notify();
     });
   }
 
@@ -184,14 +199,14 @@ class FvpPlaybackController extends ChangeNotifier {
       p.state = mdk.PlaybackState.playing;
       playing = true;
     }
-    notifyListeners();
+    _notify();
   }
 
   Future<void> seekTo(int ms) async {
     final p = player;
     if (p == null || ms < 0) return;
     positionMs = ms;
-    notifyListeners();
+    _notify();
     await p.seek(position: ms);
   }
 
@@ -200,7 +215,7 @@ class FvpPlaybackController extends ChangeNotifier {
     if (p == null) return;
     volume = value.clamp(0, 1);
     p.volume = volume;
-    notifyListeners();
+    _notify();
   }
 
   void setSpeed(double value) {
@@ -208,11 +223,12 @@ class FvpPlaybackController extends ChangeNotifier {
     if (p == null) return;
     speed = value;
     p.playbackRate = value;
-    notifyListeners();
+    _notify();
   }
 
   @override
   void dispose() {
+    _disposed = true;
     _timer?.cancel();
     player?.dispose();
     player = null;
