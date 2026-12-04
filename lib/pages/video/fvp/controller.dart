@@ -6,6 +6,7 @@ import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:PiliPlus/models/common/video/video_type.dart';
 import 'package:PiliPlus/models/video/play/url.dart';
 import 'package:PiliPlus/services/fvp_runtime.dart';
+import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/video_utils.dart';
 import 'package:fvp/mdk.dart' as mdk;
@@ -100,11 +101,22 @@ class FvpPlaybackController extends ChangeNotifier {
       final p = mdk.Player();
       player = p;
       FvpRuntime.applyTo(p);
-      // B 站 CDN 需要 Referer；部分 CDN 还要求 UA。
+      // B 站 CDN 需要 Referer；登录/HDR 片源还需要 Cookie。
+      var cookieHeader = '';
+      try {
+        final cookies = await Accounts.main.cookieJar.loadForRequest(
+          Uri.parse('https://www.bilibili.com'),
+        );
+        if (cookies.isNotEmpty) {
+          cookieHeader =
+              'Cookie: ${cookies.map((e) => '${e.name}=${e.value}').join('; ')}\r\n';
+        }
+      } catch (_) {}
       p.setProperty(
         'avformat.headers',
         'Referer: https://www.bilibili.com/\r\n'
-        'User-Agent: Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36',
+        'User-Agent: Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36\r\n'
+        '$cookieHeader',
       );
       p.media = videoUrl;
       if (audioUrl != null) {
