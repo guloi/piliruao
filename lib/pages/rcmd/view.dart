@@ -94,7 +94,8 @@ class _RcmdPageState extends State<RcmdPage>
             ? SliverGrid.builder(
                 gridDelegate: gridDelegate,
                 itemBuilder: (context, index) {
-                  if (index == response.length - 1) {
+                  if (index == response.length - 1 &&
+                      Pref.rcmdLoadLimit == 0) {
                     controller.onLoadMore();
                   }
                   if (lastRefreshAt != null) {
