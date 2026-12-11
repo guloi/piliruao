@@ -86,8 +86,7 @@ class _HomePageState extends CommonPageState<HomePage>
       enabled: widget.preview,
       child: Column(
         children: [
-          if (!_mainController.useSideBar &&
-              MediaQuery.isPortraitOf(context))
+          if (!_mainController.useSideBar && MediaQuery.isPortraitOf(context))
             customAppBar(),
           tabBar,
           Expanded(

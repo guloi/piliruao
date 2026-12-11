@@ -110,6 +110,20 @@ class SeasonInfoItem<T extends MultiSelectData> extends StatelessWidget {
             DialogOption(
               onPressed: () {
                 Get.back();
+                updateSeasonSeasonInfo(season);
+              },
+              child: const Text('更新合集信息'),
+            ),
+            DialogOption(
+              onPressed: () {
+                Get.back();
+                updateSeasonVolume(season);
+              },
+              child: const Text('更新音量均衡'),
+            ),
+            DialogOption(
+              onPressed: () {
+                Get.back();
                 updateSeasonPlayInfo(season);
               },
               child: const Text('更新字幕、分段信息', style: TextStyle(fontSize: 14)),
@@ -192,12 +206,16 @@ class SeasonInfoItem<T extends MultiSelectData> extends StatelessWidget {
                       crossAxisAlignment: .end,
                       mainAxisAlignment: .spaceBetween,
                       children: [
-                        Text(
-                          seasonInfo.uname,
-                          style: TextStyle(
-                            fontSize: 12,
-                            height: 1.6,
-                            color: colorScheme.outline,
+                        Expanded(
+                          child: Text(
+                            seasonInfo.uname,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 1.6,
+                              color: colorScheme.outline,
+                            ),
                           ),
                         ),
                         season.pages.first.entries.first.moreBtn(

@@ -171,6 +171,7 @@ test*
 !/test/**
 /pubspec_overrides.yaml
 .mindfs
+.unipi/
 .agents 
 # 本地 libmpv 试验目录，不提交
 /third_party/libmpv-android-video-build/

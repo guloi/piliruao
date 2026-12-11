@@ -73,9 +73,9 @@ class _MainAppState extends PopScopeState<MainApp>
       }
     }
     if (!_mainController.useSideBar) {
-      final size = MediaQuery.sizeOf(context);
       if (Pref.autoSideBar) {
-        _mainController.useBottomNav = size.width < Pref.sideBarThreshold;
+        _mainController.useBottomNav =
+            MediaQuery.widthOf(context) < Pref.sideBarThreshold;
       } else {
         _mainController.useBottomNav = MediaQuery.isPortraitOf(context);
       }

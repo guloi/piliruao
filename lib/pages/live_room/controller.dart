@@ -116,6 +116,15 @@ class LiveRoomController extends GetxController
     if (stopDM) stopLiveMsgStream();
   }
 
+  /// 退休小窗保活的旧直播 controller：清理定时器、弹幕流、点赞防抖与粉丝牌 controller
+  void disposeAfterPip() {
+    isInPipMode.value = false;
+    stopService();
+    _stopLiveLikeTimer();
+    danmakuController = null;
+    Get.delete<FansMedalController>(tag: heroTag);
+  }
+
   @override
   void onInit() {
     super.onInit();

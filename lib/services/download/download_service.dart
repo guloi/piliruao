@@ -876,8 +876,8 @@ class DownloadService extends GetxService {
         source: entry.source,
         pageData: entry.pageData,
       );
-      if (qaBefore != entry.preferedVideoQuality) waitDownloadQueue.refresh();
       final mediaFileInfo = downloadResult.mediaFileInfo;
+      if (qaBefore != entry.preferedVideoQuality) waitDownloadQueue.refresh();
 
       // pgc segments, volume
       if ((noSegmentBefore && entry.segments != null) ||

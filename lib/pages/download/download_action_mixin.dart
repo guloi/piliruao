@@ -181,6 +181,7 @@ mixin BaseDownloadActionMixin<
     }
 
     toastUpdateResult(dismiss, isSuccess);
+
     return isSuccess;
   }
 
