@@ -8,6 +8,7 @@ import 'package:PiliPlus/plugin/pl_player/utils/native_video_surface_channel.dar
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,6 +53,13 @@ List<SettingsModel> hdrSettings(VoidCallback setState) {
         PlPlayerController.instance?.applyHdrOptions();
         setState();
       },
+    ),
+    NormalModel(
+      title: '快捷配置',
+      subtitle: '一键套用常用组合：自动分流 / 全部 gpu-next / MediaCodec 直通 / 关闭直通',
+      leading: const Icon(Icons.auto_fix_high),
+      getSubtitle: _currentHdrPresetLabel,
+      onTap: _showHdrPresetDialog,
     ),
     NormalModel(
       title: 'HDR 输出模式',
@@ -109,21 +117,24 @@ List<SettingsModel> hdrSettings(VoidCallback setState) {
         onTap: _showHdrHwdecDialog,
       ),
       NormalModel(
-        title: 'HDR 渲染后端',
+        title: 'gpu-next 渲染设置',
         leading: const Icon(Icons.tune),
-        getSubtitle: () {
-          final backend = HdrBackend.fromValue(Pref.hdrBackend);
-          if (Pref.defaultGpuNext) {
-            final api = GpuNextApi.fromValue(Pref.gpuNextApi);
-            return '当前：${backend.label}。已开启「默认 gpu-next」'
-                '（渲染 API：${Pref.gpuNextSplitHdr ? 'SDR Vulkan / HDR OpenGL 分流' : api.label}）：'
-                '${Pref.gpuNextSplitHdr ? 'HDR / 杜比视界固定走 gpu-next OpenGL，' : (Pref.gpuNextHdrMediaCodec ? 'HDR / 杜比视界会切回 MediaCodec 直通，' : '')}'
-                '此项只在关闭「默认 gpu-next」后生效。';
-          }
-          return '当前：${backend.label}。${backend.desc}';
-        },
-        onTap: _showHdrBackendDialog,
+        getSubtitle: () => Pref.defaultGpuNext
+            ? '当前：默认 gpu-next（${Pref.gpuNextSplitHdr ? 'SDR Vulkan / HDR OpenGL 分流' : GpuNextApi.fromValue(Pref.gpuNextApi).label}）。'
+                  '渲染 API、HDR 分流、杜比视界回退都在这里'
+            : '当前未开启默认 gpu-next，按下面的「HDR 渲染后端」出画',
+        onTap: (_, _) => Get.toNamed('/gpuNextSetting'),
       ),
+      if (!Pref.defaultGpuNext)
+        NormalModel(
+          title: 'HDR 渲染后端',
+          leading: const Icon(Icons.memory),
+          getSubtitle: () {
+            final backend = HdrBackend.fromValue(Pref.hdrBackend);
+            return '当前：${backend.label}。${backend.desc}';
+          },
+          onTap: _showHdrBackendDialog,
+        ),
       _section('杜比视界'),
       const SwitchModel(
         title: '杜比视界兼容模式',
@@ -456,4 +467,122 @@ Future<void> _showDoviAudioOffsetDialog(
     await GStorage.setting.put(SettingBoxKey.doviAudioOffset, result);
     setState();
   }
+}
+
+String _currentHdrPresetLabel() {
+  if (!Pref.enableHdr) return '当前：HDR 已关闭';
+  if (!Pref.hdrSurface) return '当前：只做色调映射，不出 HDR 直通';
+  if (Pref.defaultGpuNext) {
+    if (Pref.gpuNextSplitHdr) return '当前：自动（SDR Vulkan / HDR OpenGL）';
+    if (Pref.gpuNextHdrMediaCodec) return '当前：MediaCodec 直通';
+    return '当前：全部 gpu-next ${GpuNextApi.fromValue(Pref.gpuNextApi).label}';
+  }
+  return '当前：${HdrBackend.fromValue(Pref.hdrBackend).label}';
+}
+
+const _hdrPresetTitles = <String>[
+  '自动（推荐）：SDR Vulkan / HDR OpenGL',
+  '全部 gpu-next OpenGL',
+  '全部 gpu-next Vulkan（实验，横屏会变暗）',
+  'MediaCodec 直通（最稳，无色调映射）',
+  '关闭 HDR 直通（只做色调映射）',
+  '关闭 HDR',
+];
+
+const _hdrPresetDescs = <String>[
+  'SDR 用 Vulkan，HDR / 杜比视界用 OpenGL。横屏旋转不会变暗，正常看片选这个。',
+  'SDR 与 HDR / 杜比视界都走 gpu-next OpenGL；色调映射最完整，画质处理都能用。',
+  '都走 gpu-next Vulkan；性能好，但 HDR 横屏旋转会被迫 GPU 合成、画面变暗（实验）。',
+  '解码器直接送显，画质处理（色调映射/Anime4K）不生效，最省电、最稳。',
+  '保留 HDR 色调映射，但不出 HDR 直通（SDR 出画），适合面板 HDR 发灰的设备。',
+  '完全关闭 HDR 处理，按普通 SDR 播放。',
+];
+
+int _currentHdrPresetIndex() {
+  if (!Pref.enableHdr) return 5;
+  if (!Pref.hdrSurface) return 4;
+  if (Pref.defaultGpuNext) {
+    if (Pref.gpuNextSplitHdr) return 0;
+    if (Pref.gpuNextHdrMediaCodec) return 3;
+    return GpuNextApi.fromValue(Pref.gpuNextApi) == GpuNextApi.opengl
+        ? 1
+        : 2;
+  }
+  return HdrBackend.fromValue(Pref.hdrBackend) == HdrBackend.gpuNextGl ? 1 : 2;
+}
+
+Future<void> _showHdrPresetDialog(
+  BuildContext context,
+  VoidCallback setState,
+) async {
+  final res = await showDialog<int>(
+    context: context,
+    builder: (context) => SelectDialog<int>(
+      title: '快捷配置',
+      value: _currentHdrPresetIndex(),
+      values: [
+        for (var i = 0; i < _hdrPresetTitles.length; i++)
+          (i, _hdrPresetTitles[i]),
+      ],
+      subtitleBuilder: (context, index, _) => Text(
+        _hdrPresetDescs[index],
+        style: TextTheme.of(context).labelSmall?.copyWith(
+          color: ColorScheme.of(context).outline,
+        ),
+      ),
+    ),
+  );
+  if (res == null) return;
+  const common = <String, Object>{
+    SettingBoxKey.enableHdr: true,
+    SettingBoxKey.hdrSurface: true,
+    SettingBoxKey.hdrOutputMode: 'passthrough',
+  };
+  final Map<String, Object> writes = switch (res) {
+    0 => {
+      ...common,
+      SettingBoxKey.defaultGpuNext: true,
+      SettingBoxKey.gpuNextApi: 'vulkan',
+      SettingBoxKey.gpuNextSplitHdr: true,
+      SettingBoxKey.gpuNextHdrMediaCodec: false,
+      SettingBoxKey.hdrBackend: 'gpu-next',
+    },
+    1 => {
+      ...common,
+      SettingBoxKey.defaultGpuNext: true,
+      SettingBoxKey.gpuNextApi: 'opengl',
+      SettingBoxKey.gpuNextSplitHdr: false,
+      SettingBoxKey.gpuNextHdrMediaCodec: false,
+      SettingBoxKey.hdrBackend: 'gpu-next-gl',
+    },
+    2 => {
+      ...common,
+      SettingBoxKey.defaultGpuNext: true,
+      SettingBoxKey.gpuNextApi: 'vulkan',
+      SettingBoxKey.gpuNextSplitHdr: false,
+      SettingBoxKey.gpuNextHdrMediaCodec: false,
+      SettingBoxKey.hdrBackend: 'gpu-next',
+    },
+    3 => {
+      ...common,
+      SettingBoxKey.defaultGpuNext: true,
+      SettingBoxKey.gpuNextSplitHdr: false,
+      SettingBoxKey.gpuNextHdrMediaCodec: true,
+      SettingBoxKey.hdrBackend: 'mediacodec_embed',
+    },
+    4 => {
+      SettingBoxKey.enableHdr: true,
+      SettingBoxKey.hdrSurface: false,
+      SettingBoxKey.hdrOutputMode: 'auto',
+    },
+    _ => {SettingBoxKey.enableHdr: false},
+  };
+  for (final e in writes.entries) {
+    await GStorage.setting.put(e.key, e.value);
+  }
+  // 用户主动换配置时允许重新尝试 Vulkan。
+  PlPlayerController.resetVulkanFallback();
+  PlPlayerController.instance?.applyHdrOptions();
+  SmartDialog.showToast('已应用，重新打开视频生效');
+  setState();
 }
