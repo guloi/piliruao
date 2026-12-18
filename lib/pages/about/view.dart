@@ -113,10 +113,13 @@ class _AboutPageState extends State<AboutPage> {
                     Assets.logo,
                   ),
                 ),
-                Text(
-                  '基于PiliNara做了一些自用修改 此为PiliNara的fork',
-                  style: TextStyle(color: outline),
-                  semanticsLabel: '与你一起，发现不一样的世界',
+                Center(
+                  child: Text(
+                    '基于PiliNara做了一些自用修改',
+                    style: TextStyle(color: outline),
+                    textAlign: TextAlign.center,
+                    semanticsLabel: '与你一起，发现不一样的世界',
+                  ),
                 ),
                 ListTile(
                   title: Text(
