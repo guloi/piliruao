@@ -368,7 +368,8 @@ class _DynTopicPageState extends State<DynTopicPage>
                   );
                 },
               ),
-            ],
+              ];
+            },
           ),
           const SizedBox(width: 4),
         ],

@@ -1181,156 +1181,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       PlatformUtils.isDesktop ||
       videoDetailController.removeSafeArea ||
       (isWindowMode && isFullScreen && !isPortrait);
-
-  Widget get childWhenDisabled {
-    return Obx(
-      () {
-        final isFullScreen = this.isFullScreen;
-        return SimpleScaffold(
-          // 原生 HDR 视频在 Flutter 之下；页面背景必须透明，视频区域才能透出。
-          // 非视频区域的背景由 header 的黑色窗口底 + 下方 _surface() 负责。
-          backgroundColor: Colors.transparent,
-          appBar: removeAppBar(isFullScreen)
-              ? null
-              : Obx(
-                  () {
-                    final scrollRatio = videoDetailController.scrollRatio.value;
-                    final brightness = colorScheme.brightness;
-                    final Brightness statusBarBrightness;
-                    final Brightness statusBarIconBrightness;
-                    final backgroundColor = isPortrait && scrollRatio > 0
-                        ? Color.lerp(
-                            Colors.black,
-                            colorScheme.surface,
-                            scrollRatio,
-                          )!
-                        : Colors.black;
-                    if (isPortrait && scrollRatio >= 0.5) {
-                      statusBarBrightness = brightness;
-                      statusBarIconBrightness = brightness.reverse;
-                    } else {
-                      statusBarBrightness = .dark;
-                      statusBarIconBrightness = .light;
-                    }
-                    return SimpleAppBar(
-                      height: padding.top,
-                      backgroundColor: backgroundColor,
-                      brightness: brightness,
-                      statusBarBrightness: statusBarBrightness,
-                      statusBarIconBrightness: statusBarIconBrightness,
-                    );
-                  },
-                ),
-          body: ExtendedNestedScrollView(
-            onlyOneScrollInBody: true,
-            physics: platformClampingPhysics,
-            key: _ownedKey(videoDetailController.scrollKey),
-            // 共享 ScrollController 同时挂两个滚动视图会触发单 position 断言，非 owner 不接
-            controller: _isPageOwner ? videoDetailController.scrollCtr : null,
-            scrollBehavior: const NoOverscrollIndicator(),
-            pinnedHeaderSliverHeightBuilder: () {
-              double pinnedHeight = this.isFullScreen || !isPortrait
-                  ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
-                  : videoDetailController.isExpanding ||
-                        videoDetailController.isCollapsing
-                  ? videoDetailController.animHeight
-                  : videoDetailController.isCollapsing ||
-                        (plPlayerController?.playerStatus.isPlaying ?? false)
-                  ? videoDetailController.minVideoHeight
-                  : kToolbarHeight;
-              if (videoDetailController.isExpanding &&
-                  videoDetailController.animationController.value == 1) {
-                videoDetailController.isExpanding = false;
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  videoDetailController.scrollRatio.value = 0;
-                  videoDetailController.refreshPage();
-                });
-              } else if (videoDetailController.isCollapsing &&
-                  videoDetailController.animationController.value == 1) {
-                videoDetailController.isCollapsing = false;
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  videoDetailController.refreshPage();
-                });
-              }
-              return pinnedHeight;
-            },
-            headerSliverBuilder: (context, innerBoxIsScrolled) {
-              final height = isFullScreen || !isPortrait
-                  ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
-                  : videoDetailController.isExpanding ||
-                        videoDetailController.isCollapsing
-                  ? videoDetailController.animHeight
-                  : videoDetailController.videoHeight;
-              return [
-                VideoHeader(
-                  minExtent: kToolbarHeight,
-                  maxExtent: height,
-                  minVideoHeight: videoDetailController.minVideoHeight,
-                  onScrollRatioChanged: videoDetailController.scrollRatio.call,
-                  child: Stack(
-                    clipBehavior: .none,
-                    children: [
-                      // 溢出垫层，解决预测性返回缩放动画时的亚像素白缝
-                      const Positioned(
-                        top: -1,
-                        left: 0,
-                        right: 0,
-                        height: 2,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(color: Colors.black),
-                        ),
-                      ),
-                      SizedBox(
-                        width: maxWidth,
-                        height: height,
-                        // 原生 HDR 视频由 Flutter 之下的 SurfaceView 输出，
-                        // 这里不能再用不透明底色盖住它；SDR 纹理由播放器自己填充。
-                        child: videoPlayer(),
-                      ),
-                      const SizedBox.shrink(),
-                    ],
-                  ),
-                ),
-              ];
-            },
-            body: MiniScaffold(
-              key: _ownedKey(videoDetailController.childKey),
-              backgroundColor: colorScheme.surface,
-              body: Column(
-                children: [
-                  buildTabBar(onTap: videoDetailController.animToTop),
-                  Expanded(
-                    child: wrapTabContent(
-                      tabBarView(
-                        hitTestBehavior: .translucent,
-                        controller: videoDetailController.tabCtr,
-                        children: [
-                          videoIntro(isHorizontal: false, needCtr: false),
-                          if (videoDetailController.showReply)
-                            videoReplyPanel(isNested: true),
-                          if (_shouldShowSeasonPanel) seasonPanel,
-                        ],
-                      ),
-                      // 竖屏：简介/评论滚整页，播放列表滚自身列表
-                      resolveCtr: () {
-                        final idx = videoDetailController.tabCtr.index;
-                        return _shouldShowSeasonPanel &&
-                                idx ==
-                                    (videoDetailController.showReply ? 2 : 1)
-                            ? _seasonScrollCtr()
-                            : videoDetailController.scrollCtr;
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   Widget _buildAppBar() {
     final scrollRatio = videoDetailController.scrollRatio.value;
     final brightness = colorScheme.brightness;
@@ -1853,7 +1703,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                 toolbarAnimCtr: videoDetailController.toolbarAnimCtr,
                 headerControl: HeaderControl(
                   key: videoDetailController.headerCtrKey,
-                  isPortrait: isPortrait,
                   controller: videoDetailController.plPlayerController,
                   videoDetailCtr: videoDetailController,
                   heroTag: heroTag,
@@ -3209,6 +3058,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   }
 
   void onShowMemberPage(int? mid) {
+    if (mid == null) return;
     videoDetailController.childKey.currentState?.showBottomSheet(
       constraints: const BoxConstraints(),
       dragHeight: 100,

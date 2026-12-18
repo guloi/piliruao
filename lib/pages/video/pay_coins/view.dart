@@ -89,6 +89,7 @@ class PayCoinsPage extends StatefulWidget {
 class _PayCoinsPageState extends State<PayCoinsPage>
     with TickerProviderStateMixin {
   late final _hasCopyright = widget.hasCopyright;
+  late final _key = GlobalKey();
   late bool _isPaying = false;
   PageController? _controller;
   late final RxBool _coinWithLike =

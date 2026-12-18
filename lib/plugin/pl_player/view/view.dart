@@ -88,7 +88,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:media_kit_video/media_kit_video.dart';
+import 'package:media_kit_video/media_kit_video.dart' hide SimpleVideo;
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
 
 part 'widgets.dart';
@@ -681,7 +681,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               }
             }
             if (currentTitle != null && currentTitle.isNotEmpty) {
-              final maxW = isLandscape && isFullScreen ? 160.0 : 135.0;
+              final maxW = MediaQuery.isLandscapeOf(context) && isFullScreen
+                  ? 160.0
+                  : 135.0;
 
               // Use TextPainter to manually truncate the string to ensure the Text widget
               // tight-wraps the text, avoiding the layout padding caused by TextOverflow.ellipsis
@@ -1222,7 +1224,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     if (rect == null || rect.isEmpty || (rect.width <= 1 && rect.height <= 1)) {
       return null;
     }
-    final viewport = Size(widget.maxWidth, widget.maxHeight);
+    final viewport = Size(maxWidth, maxHeight);
     final videoFit = plPlayerController.videoFit.value;
     // 与 media_kit fork 的 SimpleVideo 盒子尺寸同式：rect/dpr，强制比例时宽 = 高 × 比例
     final height = rect.height / _devicePixelRatio;

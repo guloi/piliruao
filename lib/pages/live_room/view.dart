@@ -597,7 +597,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
           if (cover != null && cover.isNotEmpty)
             CachedNetworkImage(
               fit: BoxFit.cover,
-              memCacheWidth: width.cacheSize(context),
+              maxWidthDiskCache: width.cacheSize(context),
               imageUrl: ImageUtils.safeThumbnailUrl(cover),
               placeholder: (_, _) => const SizedBox.shrink(),
               errorBuilder: (_, _, _) => const ColoredBox(color: Colors.black),
@@ -1592,10 +1592,14 @@ class _LiveDanmakuState extends State<LiveDanmaku> {
   @override
   Widget build(BuildContext context) {
     final option = DanmakuOptions.get(notFullscreen: widget.notFullscreen);
-    return DanmakuScreen<DanmakuExtra>(
-      createdController: (e) => widget.liveRoomController.danmakuController =
-          plPlayerController.danmakuController = e,
-      option: option,
+    return LayoutBuilder(
+      builder: (context, constraints) => DanmakuScreen<DanmakuExtra>(
+        createdController: (e) =>
+            widget.liveRoomController.danmakuController =
+                plPlayerController.danmakuController = e,
+        option: option,
+        size: constraints.biggest,
+      ),
     );
   }
 }
