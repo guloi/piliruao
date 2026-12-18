@@ -1247,6 +1247,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         headerSliverBuilder: (_, _) => _headerSliverBuilder(isPipMode),
         body: MiniScaffold(
           key: videoDetailController.childKey,
+          backgroundColor: colorScheme.surface,
           body: Column(
             children: [
               buildTabBar(onTap: videoDetailController.animToTop),
@@ -1778,6 +1779,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         player: videoPlayer(),
         body: MiniScaffold(
           key: videoDetailController.childKey,
+          backgroundColor: colorScheme.surface,
           body: ScaffoldLayout(
             appBar: buildTabBar(
               introText: '相关视频',
