@@ -20,7 +20,7 @@ class PlDanmaku extends StatefulWidget {
   final bool isPipMode;
   final bool isFullScreen;
   final bool isFileSource;
-  final Size size;
+  final Size? size;
 
   const PlDanmaku({
     super.key,
@@ -29,7 +29,7 @@ class PlDanmaku extends StatefulWidget {
     this.isPipMode = false,
     required this.isFullScreen,
     required this.isFileSource,
-    required this.size,
+    this.size,
   });
 
   @override
@@ -101,6 +101,9 @@ class _PlDanmakuState extends State<PlDanmaku> {
         playerController.danmakuMaskPath.addListener(_onMaskPathChanged);
         _onMaskPathChanged();
       }
+    }
+    if (widget.cid != oldWidget.cid) {
+      _plDanmakuController.reset(widget.cid);
     }
   }
 
@@ -262,10 +265,9 @@ class _PlDanmakuState extends State<PlDanmaku> {
             }
           },
           option: option,
-          size: widget.size,
+          size: widget.size ?? MediaQuery.sizeOf(context),
         ),
       ),
     );
   }
 }
-

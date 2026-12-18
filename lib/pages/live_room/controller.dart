@@ -27,7 +27,6 @@ import 'package:PiliPlus/pages/common/publish/publish_route.dart';
 import 'package:PiliPlus/pages/danmaku/danmaku_model.dart';
 import 'package:PiliPlus/pages/fans_medal/controller.dart';
 import 'package:PiliPlus/pages/live_room/send_danmaku/view.dart';
-import 'package:PiliPlus/pages/video/widgets/header_control.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/data_source.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/danmaku_options.dart';
@@ -104,15 +103,15 @@ class LiveRoomController extends GetxController
     isLive: true,
   );
 
-  void startService({bool startDM = true}) {
+  void startService({bool startTrace = true, bool startDM = true}) {
     _startLiveTimeTimer();
-    _startLiveTraceTimer();
+    if (startTrace) _startLiveTraceTimer();
     if (startDM) startLiveMsgStream();
   }
 
-  void stopService({bool stopDM = true}) {
+  void stopService({bool stopTrace = true, bool stopDM = true}) {
     _stopLiveTimeTimer();
-    _stopLiveTraceTimer();
+    if (stopTrace) _stopLiveTraceTimer();
     if (stopDM) stopLiveMsgStream();
   }
 
@@ -142,7 +141,7 @@ class LiveRoomController extends GetxController
     // fromPip 已在 view.dart 中经过校验，这里直接透传
     isReturningFromPip = fromPip;
     if (isReturningFromPip) {
-      isPortrait.value = plPlayerController.isVertical;
+      isVertical.value = plPlayerController.isVertical;
       isLoaded.value = true;
       // 播放器无需重建，但 stream/ruid/liveTime 等元数据随旧 controller 丢失，
       // 必须重新拉取；playerInit 会因 isReturningFromPip 跳过数据源初始化
@@ -182,7 +181,7 @@ class LiveRoomController extends GetxController
           NetworkSource(videoSource: videoUrl!, audioSource: null),
           isLive: true,
           autoplay: autoplay,
-          isVertical: isPortrait.value,
+          isVertical: isVertical.value,
           autoFullScreenFlag: autoFullScreenFlag,
           roomId: roomId,
         )
@@ -232,7 +231,7 @@ class LiveRoomController extends GetxController
       if (heartbeat.isLogin) {
         LiveHttp.startLiveHeartbeat(roomId, ruid!);
       }
-      isPortrait.value = response.isPortrait ?? false;
+      isVertical.value = response.isPortrait ?? false;
       stream = playurl.stream;
       _initStreamIndex();
       await Future.wait([

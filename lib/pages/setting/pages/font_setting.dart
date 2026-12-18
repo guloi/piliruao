@@ -441,8 +441,42 @@ class _FontSettingPageState extends State<FontSettingPage> {
                   ),
                 ],
               ),
-            ),
-          ],
+              _buildItem(
+                Row(
+                  children: [
+                    const Text('字号：', style: TextStyle(fontWeight: .bold)),
+                    const SizedBox(
+                      width: 40,
+                      child: Text('小', style: TextStyle(fontSize: 11.9)),
+                    ),
+                    Expanded(
+                      child: Slider(
+                        padding: .zero,
+                        value: _selectedScale,
+                        min: 0.85,
+                        max: 1.6,
+                        divisions: 15,
+                        secondaryTrackValue: 1,
+                        label: _selectedScale == 1.0
+                            ? '默认'
+                            : _selectedScale.toStringAsFixed(2),
+                        onChanged: (value) => setState(
+                          () => _selectedScale = value.toPrecision(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(
+                      width: 50,
+                      child: Align(
+                        alignment: .centerRight,
+                        child: Text('大', style: TextStyle(fontSize: 22.4)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

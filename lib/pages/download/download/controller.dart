@@ -1,3 +1,4 @@
+import 'package:PiliPlus/models_new/download/bili_download_entry_info.dart';
 import 'package:PiliPlus/models_new/download/download_folder.dart';
 import 'package:PiliPlus/models_new/download/download_info.dart';
 import 'package:PiliPlus/pages/common/multi_select/base.dart'
@@ -6,6 +7,7 @@ import 'package:PiliPlus/pages/download/utils/cache_delete_confirm.dart';
 import 'package:PiliPlus/services/download/download_folder_service.dart';
 import 'package:PiliPlus/services/download/download_library_service.dart';
 import 'package:PiliPlus/services/download/download_service.dart';
+import 'package:collection/collection.dart';
 import 'package:get/get.dart';
 
 /// 离线缓存首页的多选态与删除。
@@ -27,6 +29,18 @@ class DownloadController extends GetxController
 
   @override
   RxList<DownloadSeasonInfo> get state => seasons;
+
+  List<BiliDownloadEntryInfo> get episodes {
+    final episodes = <BiliDownloadEntryInfo>[];
+    for (final seaon in seasons) {
+      for (final page in seaon.pages) {
+        final items = page.entries..sort(downloadEntrySort);
+        final completed = items.where((e) => e.isCompleted);
+        episodes.addAllIf(completed.isNotEmpty, completed);
+      }
+    }
+    return episodes;
+  }
 
   @override
   void onRemove() {

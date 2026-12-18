@@ -7,6 +7,7 @@ import 'package:PiliPlus/models_new/download/download_info.dart';
 import 'package:PiliPlus/models_new/sponsor_block/segment_item.dart';
 import 'package:PiliPlus/models_new/video/video_play_info/subtitle.dart';
 import 'package:PiliPlus/models_new/video/video_play_info/view_point.dart';
+import 'package:PiliPlus/pages/audio/view.dart';
 import 'package:PiliPlus/pages/common/multi_select/base.dart'
     show MultiSelectData;
 import 'package:PiliPlus/utils/page_utils.dart';
@@ -98,6 +99,36 @@ class BiliDownloadEntryInfo with MultiSelectData {
         entries: [this],
       );
 
+  void _toVideoPage() {
+    if (ep case final ep?) {
+      if (ep.from == VideoType.pugv.name) {
+        PageUtils.viewPugv(
+          seasonId: seasonId,
+          epId: ep.episodeId,
+        );
+      } else {
+        PageUtils.viewPgc(
+          seasonId: seasonId,
+          epId: ep.episodeId,
+        );
+      }
+      return;
+    }
+    PageUtils.toVideoPage(
+      aid: avid,
+      bvid: bvid,
+      cid: cid,
+      epId: ep?.episodeId,
+      title: title,
+      cover: cover,
+      isVertical: pageData?.isVertical ?? false,
+    );
+  }
+
+  void _toAudioPage() {
+    AudioPage.toAudioPage(offline: true, cid: cid);
+  }
+
   /// 条目菜单；[extraItemsBuilder] 让分组卡片追加自己的动作（导出整组、加入
   /// 文件夹），模型本身不认识文件夹与导出流程。
   Widget moreBtn(
@@ -121,32 +152,13 @@ class BiliDownloadEntryInfo with MultiSelectData {
             items: [
               CustomPopupMenuItem<void>(
                 height: 38,
+                child: const Text('听音频', style: TextStyle(fontSize: 13)),
+                onTap: _toAudioPage,
+              ),
+              CustomPopupMenuItem<void>(
+                height: 38,
                 child: const Text('查看详情页', style: TextStyle(fontSize: 13)),
-                onTap: () {
-                  if (ep case final ep?) {
-                    if (ep.from == VideoType.pugv.name) {
-                      PageUtils.viewPugv(
-                        seasonId: seasonId,
-                        epId: ep.episodeId,
-                      );
-                    } else {
-                      PageUtils.viewPgc(
-                        seasonId: seasonId,
-                        epId: ep.episodeId,
-                      );
-                    }
-                    return;
-                  }
-                  PageUtils.toVideoPage(
-                    aid: avid,
-                    bvid: bvid,
-                    cid: cid,
-                    epId: ep?.episodeId,
-                    title: title,
-                    cover: cover,
-                    isVertical: pageData?.isVertical ?? false,
-                  );
-                },
+                onTap: _toVideoPage,
               ),
               if (PlatformUtils.isDesktop)
                 CustomPopupMenuItem<void>(
@@ -383,7 +395,7 @@ class PageInfo {
   final String? downloadTitle;
   final String? downloadSubtitle;
 
-  bool get cacheWidth => width <= height;
+  bool get isCacheWidth => width <= height;
 
   bool get isVertical => rotate == 1 ? width > height : height > width;
 

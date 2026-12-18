@@ -1,4 +1,21 @@
-import 'dart:async';
+/*
+ * This file is part of PiliPlus
+ *
+ * PiliPlus is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * PiliPlus is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with PiliPlus.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+import 'dart:async' show Timer;
 import 'dart:math' as math;
 import 'dart:math' show max;
 
@@ -8,6 +25,7 @@ import 'package:PiliPlus/common/widgets/scroll_physics.dart'
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/user.dart';
 import 'package:PiliPlus/pages/common/publish/publish_route.dart';
+import 'package:PiliPlus/utils/colors.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/size_ext.dart';
 import 'package:PiliPlus/utils/extension/widget_ext.dart';
@@ -15,8 +33,11 @@ import 'package:PiliPlus/utils/global_data.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:flutter/rendering.dart' show RenderProxyBox, BoxHitTestResult;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+
+part 'layout.dart';
 
 typedef OnPayCoin = Function(int coin, bool coinWithLike);
 
@@ -67,7 +88,6 @@ class PayCoinsPage extends StatefulWidget {
 
 class _PayCoinsPageState extends State<PayCoinsPage>
     with TickerProviderStateMixin {
-  late final _key = GlobalKey();
   late final _hasCopyright = widget.hasCopyright;
   late bool _isPaying = false;
   PageController? _controller;
@@ -117,7 +137,7 @@ class _PayCoinsPageState extends State<PayCoinsPage>
   }
 
   Color _getPayFilter(int index) =>
-      _canPay(index) ? Colors.transparent : const Color(0x66000000);
+      _canPay(index) ? Colors.transparent : Colours.black40;
 
   @override
   void initState() {
@@ -272,7 +292,7 @@ class _PayCoinsPageState extends State<PayCoinsPage>
       onVerticalDragUpdate: canPay ? _onDragUpdate : null,
       onVerticalDragEnd: canPay ? _onDragEnd : null,
       onVerticalDragCancel: canPay ? _onDragEnd : null,
-      behavior: HitTestBehavior.opaque,
+      behavior: .opaque,
       child: ScaleTransition(
         scale: _scale22Controller,
         child: SlideTransition(

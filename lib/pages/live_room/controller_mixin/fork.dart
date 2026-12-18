@@ -8,9 +8,6 @@ mixin _LiveForkMixin on GetxController, _LiveDataMixin {
   /// 是否处于「从应用内小窗返回」的一次性恢复流程
   bool isReturningFromPip = false;
 
-  /// 小窗面板是否正在展示
-  final RxBool isInPipMode = false.obs;
-
   /// 三点菜单「应用内画中画」的触发入口，由直播页 State 绑定：
   /// 小窗流程依赖页面的路由生命周期（pop 收起），controller 自身无法发起
   VoidCallback? onRequestInAppPip;
@@ -21,7 +18,6 @@ mixin _LiveForkMixin on GetxController, _LiveDataMixin {
 
   // ---------- 未开播聊天室 ----------
 
-  final isUnstartedRoom = false.obs;
   int? liveStatus;
 
   /// live_status == 2 是 B 站侧的「轮播中」（轮播 UP 的投稿）

@@ -2,7 +2,9 @@ import 'dart:io' show File, Platform;
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:get/get.dart';
-import 'package:PiliPlus/pages/audio/controller.dart';
+import 'package:PiliPlus/pages/audio/base_controller.dart';
+import 'package:PiliPlus/pages/audio/offline_controller.dart';
+import 'package:PiliPlus/pages/audio/online_controller.dart';
 
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/grpc/bilibili/app/listener/v1.pb.dart' show DetailItem;
@@ -63,6 +65,18 @@ typedef _StatusConfig = (
   bool isBuffering,
   bool isLive,
   double speed,
+);
+
+const _skipToPrevious = MediaControl(
+  androidIcon: 'drawable/ic_player_skip_previous',
+  label: 'Previous',
+  action: .skipToPrevious,
+);
+
+const _skipToNext = MediaControl(
+  androidIcon: 'drawable/ic_player_skip_next',
+  label: 'Next',
+  action: .skipToNext,
 );
 
 class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
@@ -142,11 +156,8 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
       _findIntroController()?.nextPlay();
       return;
     }
-    // 优先匹配 AudioController（听视频模式）
-    try {
-      final ctr = Get.find<AudioController>(tag: currentHeroTag!);
-      if (ctr.playNext()) return;
-    } catch (_) {}
+    // 优先匹配听视频 controller（online/offline）
+    if (_findAudioController(currentHeroTag!)?.playNext() ?? false) return;
     // 直接尝试 find，不检查 isRegistered
     try {
       final ctr = Get.find<UgcIntroController>(tag: currentHeroTag!);
@@ -176,11 +187,8 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
       _findIntroController()?.prevPlay();
       return;
     }
-    // 优先匹配 AudioController（听视频模式）
-    try {
-      final ctr = Get.find<AudioController>(tag: currentHeroTag!);
-      if (ctr.playPrev()) return;
-    } catch (_) {}
+    // 优先匹配听视频 controller（online/offline）
+    if (_findAudioController(currentHeroTag!)?.playPrev() ?? false) return;
     // 直接尝试 find，不检查 isRegistered
     try {
       final ctr = Get.find<UgcIntroController>(tag: currentHeroTag!);
@@ -194,6 +202,18 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
       final ctr = Get.find<LocalIntroController>(tag: currentHeroTag!);
       if (ctr.prevPlay()) return;
     } catch (_) {}
+  }
+
+  bool Function()? hasEpisodes;
+
+  BaseAudioController? _findAudioController(String tag) {
+    try {
+      return Get.find<OnlineAudioController>(tag: tag);
+    } catch (_) {}
+    try {
+      return Get.find<OfflineAudioController>(tag: tag);
+    } catch (_) {}
+    return null;
   }
 
   @override
@@ -270,32 +290,6 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     if (!mediaItem.isClosed) mediaItem.add(newMediaItem);
   }
 
-  bool _hasEpisodes() {
-    if (currentHeroTag == null) return false;
-    // 优先匹配 AudioController（听视频模式）
-    try {
-      final ctr = Get.find<AudioController>(tag: currentHeroTag!);
-      return ctr.playlist != null && ctr.playlist!.isNotEmpty;
-    } catch (_) {}
-    try {
-      final ctr = Get.find<UgcIntroController>(tag: currentHeroTag!);
-      final videoDetail = ctr.videoDetail.value;
-      final isSeason = videoDetail.ugcSeason != null;
-      final isPart = videoDetail.pages != null && videoDetail.pages!.length > 1;
-      final isPlayAll = ctr.videoDetailCtr.isPlayAll;
-      return isSeason || isPart || isPlayAll;
-    } catch (_) {}
-    try {
-      Get.find<PgcIntroController>(tag: currentHeroTag!);
-      return true;
-    } catch (_) {}
-    try {
-      final ctr = Get.find<LocalIntroController>(tag: currentHeroTag!);
-      return ctr.list.length > 1;
-    } catch (_) {}
-    return false;
-  }
-
   Duration? _lastPos;
   _StatusConfig? _lastConfig;
   void onUpdateState(
@@ -347,6 +341,10 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     );
   }
 
+  bool get _hasEpisodes {
+    return hasEpisodes?.call() ?? _findIntroController()?.hasEpisodes ?? false;
+  }
+
   void _updateState(
     AudioProcessingState state,
     bool playing,
@@ -354,20 +352,20 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     required Duration position,
     required double speed,
   }) {
-    final hasEpisodes = _hasEpisodes();
+    final hasEpisodes = _hasEpisodes;
 
     final controls = <MediaControl>[
-      if (!isLive && hasEpisodes) MediaControl.skipToPrevious,
-      if (!isLive) _rewind,
+      if (!isLive && hasEpisodes) _skipToPrevious,
+      if (isLive) _refresh else _rewind,
       if (playing) _pause else _play,
-      if (!isLive) _fastForward,
-      if (!isLive && hasEpisodes) MediaControl.skipToNext,
+      if (isLive) _dm else _fastForward,
+      if (!isLive && hasEpisodes) _skipToNext,
     ];
 
-    int playPauseIndex = controls.indexWhere(
+    final playPauseIndex = controls.indexWhere(
       (c) => c.action == MediaAction.play || c.action == MediaAction.pause,
     );
-    List<int> compactIndices;
+    final List<int> compactIndices;
     if (controls.length >= 3) {
       if (playPauseIndex > 0 && playPauseIndex < controls.length - 1) {
         compactIndices = [
@@ -381,18 +379,13 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     } else {
       compactIndices = List.generate(controls.length, (i) => i);
     }
+
     playbackState.add(
       playbackState.value.copyWith(
         processingState: state,
         updatePosition: position,
         speed: speed,
-        controls: [
-          if (!isLive && hasEpisodes) MediaControl.skipToPrevious,
-          if (isLive) _refresh else _rewind,
-          if (playing) _pause else _play,
-          if (isLive) _dm else _fastForward,
-          if (!isLive && hasEpisodes) MediaControl.skipToNext,
-        ],
+        controls: controls,
         androidCompactActionIndices: compactIndices,
         playing: playing,
         systemActions: {

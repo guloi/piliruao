@@ -30,6 +30,8 @@ class GlobalData {
 
   final RxInt remarkVersion = 0.obs;
 
+  bool horizontalScreen = Pref.horizontalScreen;
+
   // 私有构造函数
   GlobalData._();
 

@@ -1,4 +1,4 @@
-import 'package:PiliPlus/common/widgets/custom_icon.dart';
+import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/player_bar.dart';
 import 'package:PiliPlus/common/widgets/progress_bar/audio_video_progress_bar.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -512,7 +512,7 @@ class _FullscreenLayoutEditorState extends State<FullscreenLayoutEditor> {
       },
       child: Scaffold(
         backgroundColor: Colors.black,
-        body: ViewSafeArea(
+        body: ViewSafeArea.only(
           top: widget.isMobile && _isPortrait && !widget.removeSafeArea,
           left: !widget.removeSafeArea,
           right: !widget.removeSafeArea,
