@@ -681,7 +681,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               }
             }
             if (currentTitle != null && currentTitle.isNotEmpty) {
-              final maxW = MediaQuery.isLandscapeOf(context) && isFullScreen
+              final maxW =
+                  MediaQuery.orientationOf(context) == Orientation.landscape &&
+                      isFullScreen
                   ? 160.0
                   : 135.0;
 
@@ -2727,7 +2729,6 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                               ? const SizedBox.shrink()
                               : SimpleVideo(
                                   controller: videoController,
-                                  fill: widget.fill,
                                   aspectRatio: videoFit.aspectRatio,
                                 ),
                         ),
