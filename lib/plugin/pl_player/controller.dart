@@ -4311,9 +4311,12 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     _speedLockHintTimer = null;
   }
 
-  bool get isCompleted =>
-      videoPlayerController!.state.completed ||
-      durationInMilliseconds - positionInMilliseconds <= 50;
+  bool get isCompleted {
+    final player = videoPlayerController;
+    if (player == null) return false;
+    return player.state.completed ||
+        durationInMilliseconds - positionInMilliseconds <= 50;
+  }
 
   void toggleDanmaku({bool showToast = false}) {
     final newVal = !enableShowDanmakuAdaptive.value;
