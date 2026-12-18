@@ -154,7 +154,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   DanmakuMaskClipDriver? _maskDriver;
   final List<StreamSubscription<dynamic>> _maskSubscriptions = [];
   double _devicePixelRatio = 1;
-  Size get size => (context.findRenderObject() as RenderBox).size;
+  Size get size {
+    final renderObject = context.findRenderObject();
+    if (renderObject is RenderBox && renderObject.hasSize) {
+      return renderObject.size;
+    }
+    return MediaQuery.sizeOf(context);
+  }
   double get maxWidth => size.width;
   double get maxHeight => size.height;
 
@@ -1103,7 +1109,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     ];
 
     final flag =
-        isFullScreen || plPlayerController.isDesktopPip || maxWidth >= 500;
+        isFullScreen ||
+        plPlayerController.isDesktopPip ||
+        MediaQuery.sizeOf(context).width >= 500;
     List<BottomControlType> userSpecifyItemRight = [
       if (isNotFileSource && plPlayerController.showDmChart) .dmChart,
       if (plPlayerController.isAnim) .superResolution,
