@@ -1836,7 +1836,12 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         child: child,
       );
     }
-    child = Material(child: child);
+    // HDR 原生 SurfaceView 位于 Flutter 页面之下；根 Material 必须透明，
+    // 非视频区域由页面内的 _surface / ScaffoldLayout 自行提供底色。
+    child = Material(
+      type: MaterialType.transparency,
+      child: child,
+    );
     final page = videoDetailController.plPlayerController.darkVideoPage
         ? Theme(data: theme, child: child)
         : child;
