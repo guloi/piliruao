@@ -390,6 +390,7 @@ abstract final class SettingBoxKey {
       shouldJumpEveryTime = 'shouldJumpEveryTime',
       allowAv = 'allowAv';
   static const String hdrDebug = 'hdrDebug';
+  static const String steinChoiceImage = 'steinChoiceImage';
 
   /// GitHub 设置同步：仓库（owner/repo）、分支、归档路径、Token、Pages 链接。
   static const String githubSyncRepo = 'githubSyncRepo',

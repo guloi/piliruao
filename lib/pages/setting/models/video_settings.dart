@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:PiliPlus/models/common/video/video_decode_type.dart';
-import 'package:PiliPlus/pages/setting/models/hdr_settings.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/widgets/cdn_node_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/cdn_select_dialog.dart';
@@ -36,6 +35,13 @@ List<SettingsModel> get videoSettings => [
     subtitle: 'HDR 直通、渲染后端、色调映射、解码方式与杜比视界兼容',
     leading: const Icon(Icons.hdr_strong),
     onTap: (_, _) => Get.toNamed('/hdrSetting'),
+  ),
+  const SwitchModel(
+    title: '从接口加载互动选项图',
+    subtitle: '关闭时只保留点击热区，使用视频自带的选项画面；开启后从接口加载并显示 choice_image（重新打开视频生效）',
+    leading: Icon(Icons.image_outlined),
+    setKey: SettingBoxKey.steinChoiceImage,
+    defaultVal: false,
   ),
   const SwitchModel(
     title: '免登录1080P',

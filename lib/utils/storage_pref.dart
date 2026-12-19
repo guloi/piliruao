@@ -1981,6 +1981,14 @@ abstract final class Pref {
   static set hdrDebug(bool value) =>
       _setting.put(SettingBoxKey.hdrDebug, value);
 
+  /// 互动视频是否根据接口 choice_image 加载并绘制选项图片。
+  /// 默认不加载；选项图由视频画面提供时保持关闭。
+  static bool get steinChoiceImage =>
+      _setting.get(SettingBoxKey.steinChoiceImage, defaultValue: false);
+
+  static set steinChoiceImage(bool value) =>
+      _setting.put(SettingBoxKey.steinChoiceImage, value);
+
   /// GitHub 设置同步：仓库（owner/repo）、分支、文件路径、Token、Pages 链接。
   static String get githubSyncRepo =>
       _setting.get(SettingBoxKey.githubSyncRepo, defaultValue: '');

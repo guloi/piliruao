@@ -60,6 +60,7 @@ import 'package:PiliPlus/pages/video/widgets/pane_resizer.dart';
 import 'package:PiliPlus/pages/video/widgets/player_focus.dart';
 import 'package:PiliPlus/pages/video/widgets/player_menu_layout.dart';
 import 'package:PiliPlus/pages/video/widgets/player_overlay_layout.dart';
+import 'package:PiliPlus/pages/video/widgets/stein_choice_skin.dart';
 import 'package:PiliPlus/pages/video/widgets/video_cover_layout.dart';
 import 'package:PiliPlus/pages/video/widgets/video_header.dart';
 import 'package:PiliPlus/pages/video/widgets/video_layout.dart';
@@ -2327,15 +2328,98 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
   }
 
+  Color? _parseSteinColor(String? value) {
+    if (value == null) return null;
+    var hex = value.trim();
+    if (hex.startsWith('#')) hex = hex.substring(1);
+    if (hex.length == 6) hex = '${hex}ff';
+    if (hex.length != 8) return null;
+    final rgba = int.tryParse(hex, radix: 16);
+    if (rgba == null) return null;
+    // B 站返回 #RRGGBBAA。
+    return Color(((rgba & 0xff) << 24) | ((rgba >> 8) & 0xffffff));
+  }
+
+  Widget _buildSteinCoordinateLabel(
+    Choice item,
+    double sourceScale, {
+    required Color textColor,
+    List<Shadow>? shadows,
+  }) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: 16 * sourceScale,
+          vertical: 4 * sourceScale,
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            item.option ?? '',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: textColor,
+              fontSize: 46 * sourceScale,
+              fontWeight: FontWeight.w600,
+              shadows: shadows,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSteinThemedCoordinateBanner(Choice item, double sourceScale) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorScheme.secondaryContainer.withValues(alpha: 0.92),
+        borderRadius: const BorderRadius.all(Radius.circular(6)),
+      ),
+      child: _buildSteinCoordinateLabel(
+        item,
+        sourceScale,
+        textColor: colorScheme.onSecondaryContainer,
+      ),
+    );
+  }
+
+  Widget _buildSteinSkinLabel(Choice item, double sourceScale) {
+    final skin = videoDetailController.steinEdgeInfo?.edges?.skin;
+    final textColor = _parseSteinColor(skin?.titleTextColor) ?? Colors.white;
+    final shadowColor =
+        _parseSteinColor(skin?.titleShadowColor) ??
+        Colors.black.withValues(alpha: 0.25);
+    return _buildSteinCoordinateLabel(
+      item,
+      sourceScale,
+      textColor: textColor,
+      shadows: [
+        Shadow(
+          color: shadowColor,
+          offset: Offset(
+            (skin?.titleShadowOffsetX ?? 0).toDouble() * sourceScale,
+            (skin?.titleShadowOffsetY ?? 1).toDouble() * sourceScale,
+          ),
+          blurRadius: (skin?.titleShadowRadius ?? 1).toDouble() * sourceScale,
+        ),
+      ],
+    );
+  }
+
   Widget _buildSteinCoordinateChoices(List<Choice> choices) {
-    final dimension = videoDetailController.steinEdgeInfo?.edges?.dimension;
+    final ctr = videoDetailController;
+    final info = ctr.steinEdgeInfo;
+    final dimension = info?.edges?.dimension;
+    final skin = info?.edges?.skin;
+    final imageUrl = skin?.choiceImage?.trim();
+    final loadApiImage = Pref.steinChoiceImage;
+    final useSkinImage =
+        loadApiImage && imageUrl != null && imageUrl.isNotEmpty;
+    final width = (dimension?.width ?? 1920).toDouble();
+    final height = (dimension?.height ?? 1080).toDouble();
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = dimension?.width?.toDouble();
-        final height = dimension?.height?.toDouble();
-        if (width == null ||
-            height == null ||
-            width <= 0 ||
+        if (width <= 0 ||
             height <= 0 ||
             constraints.maxWidth <= 0 ||
             constraints.maxHeight <= 0) {
@@ -2348,26 +2432,114 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         if (!scale.isFinite || scale <= 0) return const SizedBox.shrink();
         final dx = (constraints.maxWidth - width * scale) / 2;
         final dy = (constraints.maxHeight - height * scale) / 2;
+        // 官方 components 在 1920x1080 坐标系下的尺寸。
+        const targetSourceSize = 72.0;
+        const gapSource = 33.0;
+        const bannerSourceWidth = 208.0;
+        const bannerSourceHeight = 119.0;
+        final targetSize = targetSourceSize * scale;
+        final targetRadius = targetSize / 2;
+        final gap = gapSource * scale;
+        final bannerSize = Size(
+          bannerSourceWidth * scale,
+          bannerSourceHeight * scale,
+        );
+
+        final children = <Widget>[];
+        for (final item in choices) {
+          final x = (item.x ?? 0).toDouble();
+          final y = (item.y ?? 0).toDouble();
+          // 接口坐标原点在视频左下角。实测 x 向右、y 向上。
+          final target = Offset(
+            dx + x * scale,
+            dy + (height - y) * scale,
+          );
+          final targetRect = Rect.fromCenter(
+            center: target,
+            width: targetSize,
+            height: targetSize,
+          );
+          final textAlign = item.textAlign ?? 2;
+          final Rect bannerRect;
+          switch (textAlign) {
+            case 1: // 上
+              bannerRect = Rect.fromLTWH(
+                target.dx - bannerSize.width / 2,
+                target.dy - targetRadius - gap - bannerSize.height,
+                bannerSize.width,
+                bannerSize.height,
+              );
+            case 2: // 右
+              bannerRect = Rect.fromLTWH(
+                target.dx + targetRadius + gap,
+                target.dy - bannerSize.height / 2,
+                bannerSize.width,
+                bannerSize.height,
+              );
+            case 3: // 下
+              bannerRect = Rect.fromLTWH(
+                target.dx - bannerSize.width / 2,
+                target.dy + targetRadius + gap,
+                bannerSize.width,
+                bannerSize.height,
+              );
+            default: // 4 / 左
+              bannerRect = Rect.fromLTWH(
+                target.dx - targetRadius - gap - bannerSize.width,
+                target.dy - bannerSize.height / 2,
+                bannerSize.width,
+                bannerSize.height,
+              );
+          }
+          void onTap() {
+            if (!ctr.steinBusy) unawaited(ctr.onSteinChoice(item));
+          }
+
+          children.add(
+            Positioned.fromRect(
+              rect: targetRect,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onTap,
+                child: useSkinImage
+                    ? SteinChoiceSkin(
+                        imageUrl: imageUrl,
+                        part: SteinSkinPart.target,
+                      )
+                    : const SizedBox.expand(),
+              ),
+            ),
+          );
+
+          final themedBanner = _buildSteinThemedCoordinateBanner(
+            item,
+            scale,
+          );
+          children.add(
+            Positioned.fromRect(
+              rect: bannerRect,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onTap,
+                child: useSkinImage
+                      ? SteinChoiceSkin(
+                          imageUrl: imageUrl,
+                          part: SteinSkinPart.banner,
+                          fallback: themedBanner,
+                          child: _buildSteinSkinLabel(item, scale),
+                        )
+                    // 开启接口图片但当前节点没有图片时仍显示应用样式；
+                    // 关闭时选项图由视频画面提供，只保留点击热区。
+                    : (loadApiImage
+                          ? themedBanner
+                          : const SizedBox.expand()),
+              ),
+            ),
+          );
+        }
         return Stack(
           clipBehavior: Clip.none,
-          children: [
-            for (final item in choices)
-              Positioned(
-                left: dx + (item.x ?? 0) * scale,
-                top: dy + (item.y ?? 0) * scale,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: math.max(
-                      80,
-                      constraints.maxWidth -
-                          (dx + (item.x ?? 0) * scale) -
-                          6,
-                    ),
-                  ),
-                  child: _buildSteinItem(item, coordinate: true),
-                ),
-              ),
-          ],
+          children: children,
         );
       },
     );
