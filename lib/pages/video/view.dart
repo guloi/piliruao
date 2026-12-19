@@ -61,6 +61,7 @@ import 'package:PiliPlus/pages/video/widgets/player_focus.dart';
 import 'package:PiliPlus/pages/video/widgets/player_menu_layout.dart';
 import 'package:PiliPlus/pages/video/widgets/player_overlay_layout.dart';
 import 'package:PiliPlus/pages/video/widgets/stein_choice_skin.dart';
+import 'package:PiliPlus/pages/video/widgets/stein_sheets.dart';
 import 'package:PiliPlus/pages/video/widgets/video_cover_layout.dart';
 import 'package:PiliPlus/pages/video/widgets/video_header.dart';
 import 'package:PiliPlus/pages/video/widgets/video_layout.dart';
@@ -678,7 +679,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     }
     videoDetailController.playedTime = position;
     videoDetailController.danmakuMaskController.updatePosition(position);
-    videoDetailController.onSteinPosition(position);
   }
 
   @override
@@ -2293,11 +2293,13 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       runSpacing: 4,
       alignment: WrapAlignment.center,
       children: [
-        if (ctr.steinCanBack)
+        if (ctr.steinCanOpenHistory)
           _buildSteinAction(
             Icons.undo_rounded,
             '回溯',
-            disabled ? null : () => unawaited(ctr.onSteinBack()),
+            disabled
+                ? null
+                : () => unawaited(showSteinHistorySheet(context, ctr)),
           ),
         _buildSteinAction(
           Icons.replay_rounded,
@@ -2412,9 +2414,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     final dimension = info?.edges?.dimension;
     final skin = info?.edges?.skin;
     final imageUrl = skin?.choiceImage?.trim();
-    final loadApiImage = Pref.steinChoiceImage;
     final useSkinImage =
-        loadApiImage && imageUrl != null && imageUrl.isNotEmpty;
+        Pref.steinChoiceImage && imageUrl != null && imageUrl.isNotEmpty;
     final width = (dimension?.width ?? 1920).toDouble();
     final height = (dimension?.height ?? 1080).toDouble();
     return LayoutBuilder(
@@ -2528,11 +2529,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                           fallback: themedBanner,
                           child: _buildSteinSkinLabel(item, scale),
                         )
-                    // 开启接口图片但当前节点没有图片时仍显示应用样式；
-                    // 关闭时选项图由视频画面提供，只保留点击热区。
-                    : (loadApiImage
-                          ? themedBanner
-                          : const SizedBox.expand()),
+                    : themedBanner,
               ),
             ),
           );

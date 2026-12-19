@@ -32,6 +32,7 @@ import 'package:PiliPlus/pages/video/introduction/ugc/widgets/action_item.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/widgets/menu_row.dart';
 import 'package:PiliPlus/pages/video/widgets/header_layout.dart';
 import 'package:PiliPlus/pages/video/widgets/header_mixin.dart';
+import 'package:PiliPlus/pages/video/widgets/stein_sheets.dart';
 import 'package:PiliPlus/pages/video/widgets/time_battery_mixin.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/data_source.dart';
@@ -353,6 +354,38 @@ class HeaderControlState extends State<HeaderControl>
                       _editFullscreenLayout();
                     },
                   ),
+                if (videoDetailCtr.graphVersion != null) ...[
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.info_outline, size: 20),
+                    title: const Text('互动视频信息', style: titleStyle),
+                    subtitle: videoDetailCtr.steinTitle == null
+                        ? null
+                        : Text(
+                            '当前节点：${videoDetailCtr.steinTitle}'
+                            ' · ${videoDetailCtr.steinNodeTypeLabel}',
+                            style: subTitleStyle,
+                          ),
+                    onTap: () {
+                      Get.back();
+                      showSteinInfoSheet(this.context, videoDetailCtr);
+                    },
+                  ),
+                  if (!videoDetailCtr.steinNoBacktracking)
+                    ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.history_rounded, size: 20),
+                      title: const Text('进度回溯', style: titleStyle),
+                      subtitle: const Text(
+                        '查看已走节点并跳转',
+                        style: subTitleStyle,
+                      ),
+                      onTap: () {
+                        Get.back();
+                        showSteinHistorySheet(this.context, videoDetailCtr);
+                      },
+                    ),
+                ],
                 ListTile(
                   dense: true,
                   onTap: () {

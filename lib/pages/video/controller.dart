@@ -48,6 +48,7 @@ import 'package:PiliPlus/models_new/video/video_stein_edgeinfo/choice.dart';
 import 'package:PiliPlus/models_new/video/video_stein_edgeinfo/data.dart';
 import 'package:PiliPlus/models_new/video/video_stein_edgeinfo/hidden_var.dart';
 import 'package:PiliPlus/models_new/video/video_stein_edgeinfo/question.dart';
+import 'package:PiliPlus/models_new/video/video_stein_edgeinfo/story_node.dart';
 import 'package:PiliPlus/pages/ai_chat/controller.dart';
 import 'package:PiliPlus/pages/audio/view.dart';
 import 'package:PiliPlus/pages/common/publish/publish_route.dart';
@@ -1760,19 +1761,105 @@ class VideoDetailController extends GetxController
 
   bool get steinCanBack => _steinHistory.isNotEmpty && !steinNoBacktracking;
 
-  bool get steinCanRestart => _steinRoot != null;
+  bool get steinCanOpenHistory {
+    if (steinNoBacktracking) return false;
+    final story = steinEdgeInfo?.storyList;
+    return (story != null && story.length > 1) || _steinHistory.isNotEmpty;
+  }
+
+  bool get steinCanRestart {
+    if (_steinRoot != null) return true;
+    final story = steinEdgeInfo?.storyList;
+    return story != null &&
+        story.any((node) => node.edgeId != null && node.cid != null);
+  }
 
   bool get steinBusy => _steinBusy;
 
   String? get steinTitle => steinEdgeInfo?.title;
 
-  int get steinLeadMs {
-    final raw = steinQuestion?.startTimeR;
-    if (raw == null || raw <= 0) return 8000;
-    final ms = raw > 1000 ? raw : raw * 10;
-    if (ms < 2000) return 2000;
-    if (ms > 15000) return 15000;
-    return ms;
+  String get steinNodeTypeLabel {
+    if (steinIsLeaf) return '结局';
+    final question = steinQuestion;
+    if (question == null) return '无选项';
+    return switch (question.type) {
+      0 => '自动连播',
+      1 => '底部选项',
+      2 => '坐标选项',
+      final type => '选项（type=$type）',
+    };
+  }
+
+  Map<String, double> get steinVariables => Map.unmodifiable(_steinVars);
+
+  List<StoryNode> get steinHistoryNodes {
+    final story = steinEdgeInfo?.storyList;
+    final currentEdge = steinEdgeInfo?.edgeId ?? _steinCurrentEdgeId;
+    final currentCid = cid.value;
+    bool isCurrent(StoryNode node) {
+      if (currentEdge != null && node.edgeId == currentEdge) return true;
+      return currentCid != 0 && node.cid == currentCid;
+    }
+
+    if (story != null && story.length > 1) {
+      if (story.any(isCurrent)) return story;
+      return <StoryNode>[
+        ...story,
+        StoryNode(
+          edgeId: currentEdge,
+          cid: currentCid,
+          title: steinEdgeInfo?.title,
+          isCurrent: 1,
+        ),
+      ];
+    }
+
+    final nodes = <StoryNode>[];
+    for (final entry in _steinHistory) {
+      final matched = _findStoryNode(story, entry.edgeId, entry.cid);
+      nodes.add(
+        StoryNode(
+          edgeId: entry.edgeId,
+          cid: entry.cid,
+          title: matched?.title ?? entry.info?.title,
+          cover: matched?.cover,
+        ),
+      );
+    }
+    if (_steinHistory.isEmpty &&
+        _steinRoot != null &&
+        (currentEdge != _steinRoot!.edgeId || currentCid != _steinRoot!.cid)) {
+      final matched = _findStoryNode(
+        story,
+        _steinRoot!.edgeId,
+        _steinRoot!.cid,
+      );
+      nodes.add(
+        StoryNode(
+          edgeId: _steinRoot!.edgeId,
+          cid: _steinRoot!.cid,
+          title: matched?.title ?? _steinRoot!.info?.title,
+          cover: matched?.cover,
+        ),
+      );
+    }
+    if (nodes.isEmpty ||
+        nodes.last.edgeId != currentEdge ||
+        nodes.last.cid != currentCid) {
+      final matched = _findStoryNode(story, currentEdge, currentCid);
+      nodes.add(
+        StoryNode(
+          edgeId: currentEdge,
+          cid: currentCid,
+          title: matched?.title ?? steinEdgeInfo?.title,
+          cover: matched?.cover,
+          isCurrent: 1,
+        ),
+      );
+    } else {
+      nodes.last.isCurrent = 1;
+    }
+    return nodes;
   }
 
   List<Choice> get steinVisibleChoices {
@@ -1801,6 +1888,19 @@ class VideoDetailController extends GetxController
         _steinVars[key] = value;
       }
     }
+  }
+
+  StoryNode? _findStoryNode(
+    List<StoryNode>? story,
+    int? edgeId,
+    int? cidValue,
+  ) {
+    if (story == null) return null;
+    for (final node in story) {
+      if (edgeId != null && node.edgeId == edgeId) return node;
+      if (cidValue != null && node.cid == cidValue) return node;
+    }
+    return null;
   }
 
   void _cancelSteinTimers() {
@@ -1901,26 +2001,6 @@ class VideoDetailController extends GetxController
       }
     } catch (e) {
       if (kDebugMode) debugPrint('getSteinEdgeInfo: $e');
-    }
-  }
-
-  void onSteinPosition(Duration position) {
-    if (graphVersion == null ||
-        _steinBusy ||
-        steinEdgeInfo == null ||
-        steinIsLeaf ||
-        steinIsAutoJump) {
-      return;
-    }
-    if (steinVisibleChoices.isEmpty) return;
-    final durationMs = plPlayerController.durationInMilliseconds > 0
-        ? plPlayerController.durationInMilliseconds
-        : (data.timeLength ?? 0);
-    if (durationMs <= 0) return;
-    final remaining = durationMs - position.inMilliseconds;
-    final shouldShow = remaining <= steinLeadMs;
-    if (showSteinEdgeInfo.value != shouldShow) {
-      showSteinEdgeInfo.value = shouldShow;
     }
   }
 
@@ -2107,12 +2187,19 @@ class VideoDetailController extends GetxController
 
   Future<void> onSteinRestart() async {
     if (_steinBusy || isClosed) return;
-    final root = _steinRoot;
-    if (root == null || root.edgeId == null || root.cid == null) return;
+    final story = steinEdgeInfo?.storyList;
+    final storyRoot = story != null && story.isNotEmpty ? story.first : null;
+    final sessionRoot = _steinRoot;
+    final edgeId = storyRoot?.edgeId ?? sessionRoot?.edgeId;
+    final targetCid = storyRoot?.cid ?? sessionRoot?.cid;
+    if (edgeId == null || targetCid == null) return;
+    final vars = sessionRoot?.edgeId == edgeId && sessionRoot?.cid == targetCid
+        ? sessionRoot!.vars
+        : null;
     final oldHistory = List<_SteinHistoryEntry>.from(_steinHistory);
     _cancelSteinTimers();
     _steinHistory.clear();
-    final fake = Choice(id: root.edgeId, cid: root.cid);
+    final fake = Choice(id: edgeId, cid: targetCid);
     showSteinEdgeInfo.value = false;
     _steinCompletionHandled = false;
     _steinBusy = true;
@@ -2126,11 +2213,68 @@ class VideoDetailController extends GetxController
         return;
       }
       _steinHistory.clear();
-      _steinVars
-        ..clear()
-        ..addAll(root.vars);
-      _steinCurrentEdgeId = root.edgeId;
-      await getSteinEdgeInfo(root.edgeId);
+      _steinVars.clear();
+      if (vars != null) {
+        _steinVars.addAll(vars);
+      }
+      _steinCurrentEdgeId = edgeId;
+      await getSteinEdgeInfo(edgeId);
+    } finally {
+      _steinBusy = false;
+    }
+  }
+
+  /// 从进度回溯列表跳转到某个历史节点。
+  Future<void> jumpToSteinStoryNode(StoryNode node) async {
+    if (_steinBusy || isClosed) return;
+    final edgeId = node.edgeId;
+    final targetCid = node.cid;
+    if (edgeId == null || targetCid == null) return;
+    final currentEdge = steinEdgeInfo?.edgeId ?? _steinCurrentEdgeId;
+    if (edgeId == currentEdge && targetCid == cid.value) return;
+
+    _cancelSteinTimers();
+    Map<String, double>? snapshot;
+    var snapshotIndex = -1;
+    for (var i = _steinHistory.length - 1; i >= 0; i--) {
+      final entry = _steinHistory[i];
+      if (entry.edgeId == edgeId && entry.cid == targetCid) {
+        snapshot = entry.vars;
+        snapshotIndex = i;
+        break;
+      }
+    }
+    if (snapshot == null &&
+        _steinRoot?.edgeId == edgeId &&
+        _steinRoot?.cid == targetCid) {
+      snapshot = _steinRoot!.vars;
+    }
+
+    final wasShowing = showSteinEdgeInfo.value;
+    final fake = Choice(id: edgeId, cid: targetCid);
+    showSteinEdgeInfo.value = false;
+    _steinCompletionHandled = false;
+    _steinBusy = true;
+    try {
+      final ok = await ugcIntroCtr.onChangeEpisode(fake, isStein: true);
+      if (!ok) {
+        showSteinEdgeInfo.value = wasShowing;
+        return;
+      }
+      if (snapshotIndex >= 0) {
+        _steinHistory.removeRange(snapshotIndex, _steinHistory.length);
+      } else {
+        _steinHistory.clear();
+      }
+      if (snapshot != null) {
+        _steinVars
+          ..clear()
+          ..addAll(snapshot);
+      } else {
+        _steinVars.clear();
+      }
+      _steinCurrentEdgeId = edgeId;
+      await getSteinEdgeInfo(edgeId);
     } finally {
       _steinBusy = false;
     }

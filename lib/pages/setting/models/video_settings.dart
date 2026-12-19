@@ -38,7 +38,7 @@ List<SettingsModel> get videoSettings => [
   ),
   const SwitchModel(
     title: '从接口加载互动选项图',
-    subtitle: '关闭时只保留点击热区，使用视频自带的选项画面；开启后从接口加载并显示 choice_image（重新打开视频生效）',
+    subtitle: '关闭时不请求 choice_image，使用应用样式；开启后从接口加载并显示 choice_image（重新打开视频生效）',
     leading: Icon(Icons.image_outlined),
     setKey: SettingBoxKey.steinChoiceImage,
     defaultVal: false,
