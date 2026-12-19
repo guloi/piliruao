@@ -251,21 +251,36 @@ class _PlDanmakuState extends State<PlDanmaku> {
             ? playerController.danmakuOpacity.value
             : 0,
         duration: const Duration(milliseconds: 100),
-        child: DanmakuScreen<DanmakuExtra>(
-          createdController: (e) {
-            if (kDebugMode) {
-              debugPrint(
-                '[PlDanmaku] created canvas controller state=${identityHashCode(this)} '
-                'cid=${widget.cid} controller=${identityHashCode(e)}',
-              );
-            }
-            playerController.danmakuController = _controller = e;
-            if (!widget.isPipMode) {
-              e.setMask(playerController.danmakuMaskPath.value);
-            }
+        // 用弹幕层自身的布局约束，而不是页面 State 缓存的 size。
+        // 首次进入全屏时页面可能还是竖屏尺寸，后续方向变化也不一定会
+        // 重建外层 Obx；旧尺寸会让新弹幕从旧画布右边缘（屏幕中间）生成。
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final fallbackSize =
+                widget.size ?? MediaQuery.sizeOf(context);
+            final hasBoundedSize =
+                constraints.hasBoundedWidth &&
+                constraints.hasBoundedHeight &&
+                constraints.maxWidth > 0 &&
+                constraints.maxHeight > 0;
+            return DanmakuScreen<DanmakuExtra>(
+              createdController: (e) {
+                if (kDebugMode) {
+                  debugPrint(
+                    '[PlDanmaku] created canvas controller '
+                    'state=${identityHashCode(this)} '
+                    'cid=${widget.cid} controller=${identityHashCode(e)}',
+                  );
+                }
+                playerController.danmakuController = _controller = e;
+                if (!widget.isPipMode) {
+                  e.setMask(playerController.danmakuMaskPath.value);
+                }
+              },
+              option: option,
+              size: hasBoundedSize ? constraints.biggest : fallbackSize,
+            );
           },
-          option: option,
-          size: widget.size ?? MediaQuery.sizeOf(context),
         ),
       ),
     );
