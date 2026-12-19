@@ -42,8 +42,12 @@ import 'package:PiliPlus/models_new/video/video_detail/data.dart';
 import 'package:PiliPlus/models_new/video/video_detail/episode.dart' as ugc;
 import 'package:PiliPlus/models_new/video/video_pbp/data.dart';
 import 'package:PiliPlus/models_new/video/video_play_info/data.dart';
+import 'package:PiliPlus/models_new/video/video_play_info/interaction.dart';
 import 'package:PiliPlus/models_new/video/video_play_info/subtitle.dart';
+import 'package:PiliPlus/models_new/video/video_stein_edgeinfo/choice.dart';
 import 'package:PiliPlus/models_new/video/video_stein_edgeinfo/data.dart';
+import 'package:PiliPlus/models_new/video/video_stein_edgeinfo/hidden_var.dart';
+import 'package:PiliPlus/models_new/video/video_stein_edgeinfo/question.dart';
 import 'package:PiliPlus/pages/ai_chat/controller.dart';
 import 'package:PiliPlus/pages/audio/view.dart';
 import 'package:PiliPlus/pages/common/publish/publish_route.dart';
@@ -58,6 +62,7 @@ import 'package:PiliPlus/pages/video/medialist/view.dart';
 import 'package:PiliPlus/pages/video/note/view.dart';
 import 'package:PiliPlus/pages/video/post_panel/view.dart';
 import 'package:PiliPlus/pages/video/send_danmaku/view.dart';
+import 'package:PiliPlus/pages/video/utils/stein_expression.dart';
 import 'package:PiliPlus/pages/video/widgets/time_battery_mixin.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/data_source.dart';
@@ -1731,27 +1736,403 @@ class VideoDetailController extends GetxController
   int? graphVersion;
   EdgeInfoData? steinEdgeInfo;
   late final RxBool showSteinEdgeInfo = false.obs;
+  late final RxInt steinCountdown = 0.obs;
+
+  final Map<String, double> _steinVars = {};
+  final List<_SteinHistoryEntry> _steinHistory = [];
+  _SteinHistoryEntry? _steinRoot;
+  Timer? _steinAutoTimer;
+  Timer? _steinCountdownTimer;
+  bool _steinBusy = false;
+  bool _steinInitializing = false;
+  bool _steinCompletionHandled = false;
+  int _steinRequestId = 0;
+  int? _steinCurrentEdgeId;
+
+  Question? get steinQuestion =>
+      steinEdgeInfo?.edges?.questions?.firstOrNull;
+
+  bool get steinIsLeaf => steinEdgeInfo?.isLeaf == 1;
+
+  bool get steinNoBacktracking => steinEdgeInfo?.noBacktracking == 1;
+
+  bool get steinIsAutoJump => steinQuestion?.type == 0;
+
+  bool get steinCanBack => _steinHistory.isNotEmpty && !steinNoBacktracking;
+
+  bool get steinCanRestart => _steinRoot != null;
+
+  bool get steinBusy => _steinBusy;
+
+  String? get steinTitle => steinEdgeInfo?.title;
+
+  int get steinLeadMs {
+    final raw = steinQuestion?.startTimeR;
+    if (raw == null || raw <= 0) return 8000;
+    final ms = raw > 1000 ? raw : raw * 10;
+    if (ms < 2000) return 2000;
+    if (ms > 15000) return 15000;
+    return ms;
+  }
+
+  List<Choice> get steinVisibleChoices {
+    final choices = steinQuestion?.choices;
+    if (choices == null || choices.isEmpty) return const [];
+    final nonHidden = <Choice>[
+      for (final choice in choices)
+        if (choice.isHidden != 1) choice,
+    ];
+    if (nonHidden.isEmpty) return const [];
+    final visible = <Choice>[
+      for (final choice in nonHidden)
+        if (evalSteinCondition(choice.condition, _steinVars)) choice,
+    ];
+    // 条件全部不满足时退回非隐藏选项，避免解析异常把用户锁死。
+    return visible.isNotEmpty ? visible : nonHidden;
+  }
+
+  void _mergeSteinVars(EdgeInfoData data) {
+    for (final variable in data.hiddenVars ?? const <HiddenVar>[]) {
+      final key = variable.idV2 ?? variable.id;
+      final value = variable.value?.toDouble();
+      if (key == null || key.isEmpty || value == null) continue;
+      // 随机变量每个节点刷新；普通变量保留本地 native_action 的结果。
+      if (variable.type == 2 || !_steinVars.containsKey(key)) {
+        _steinVars[key] = value;
+      }
+    }
+  }
+
+  void _cancelSteinTimers() {
+    _steinAutoTimer?.cancel();
+    _steinAutoTimer = null;
+    _steinCountdownTimer?.cancel();
+    _steinCountdownTimer = null;
+    steinCountdown.value = 0;
+  }
+
+  void _resetSteinSession() {
+    _cancelSteinTimers();
+    _steinVars.clear();
+    _steinHistory.clear();
+    _steinRoot = null;
+    _steinCompletionHandled = false;
+    _steinCurrentEdgeId = null;
+    _steinRequestId++;
+    steinEdgeInfo = null;
+    showSteinEdgeInfo.value = false;
+    steinCountdown.value = 0;
+  }
+
+  Future<void> _startSteinFromInteraction(Interaction? interaction) async {
+    if (graphVersion != null) return;
+    final version = interaction?.graphVersion;
+    if (version == null || version <= 0) return;
+    graphVersion = version;
+    _resetSteinSession();
+    final history = interaction?.historyNode;
+    final edgeId = history != null && history.cid == cid.value
+        ? history.nodeId
+        : null;
+    await getSteinEdgeInfo(edgeId);
+  }
+
+  /// 视频详情晚于播放器初始化时，补一次互动图初始化，避免互动选项丢失。
+  Future<void> ensureSteinInitialized() async {
+    if (!isUgc ||
+        isFileSource ||
+        graphVersion != null ||
+        _steinInitializing) {
+      return;
+    }
+    if (ugcIntroCtr.videoDetail.value.rights?.isSteinGate != 1) return;
+    _steinInitializing = true;
+    try {
+      // 丢掉可能早于视频详情完成的缓存，再按当前状态取一次 playinfo。
+      _playInfoFuture = null;
+      final res = await _getPlayInfo();
+      if (res case Success(:final response)) {
+        await _startSteinFromInteraction(response.interaction);
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('ensureSteinInitialized: $e');
+    } finally {
+      _steinInitializing = false;
+    }
+  }
 
   Future<void> getSteinEdgeInfo([int? edgeId]) async {
+    final version = graphVersion;
+    if (version == null || version <= 0) return;
+    final requestId = ++_steinRequestId;
+    _cancelSteinTimers();
+    _steinCompletionHandled = false;
     steinEdgeInfo = null;
+    showSteinEdgeInfo.value = false;
     try {
       final res = await Request().get(
         '/x/stein/edgeinfo_v2',
         queryParameters: {
           'bvid': bvid,
-          'graph_version': graphVersion,
+          'graph_version': version,
           'edge_id': ?edgeId,
         },
       );
-      if (res.data['code'] == 0) {
-        steinEdgeInfo = EdgeInfoData.fromJson(res.data['data']);
-      } else {
-        if (kDebugMode) {
-          debugPrint('getSteinEdgeInfo error: ${res.data['message']}');
+      if (requestId != _steinRequestId) return;
+      if (res.data['code'] == 0 && res.data['data'] is Map) {
+        final data = EdgeInfoData.fromJson(
+          res.data['data'] as Map<String, dynamic>,
+        );
+        _mergeSteinVars(data);
+        steinEdgeInfo = data;
+        _steinCurrentEdgeId = data.edgeId ?? edgeId;
+        if (_steinRoot == null) {
+          _steinRoot = _SteinHistoryEntry(
+            info: data,
+            vars: Map<String, double>.from(_steinVars),
+            edgeId: data.edgeId ?? edgeId,
+            cid: cid.value,
+          );
         }
+        showSteinEdgeInfo.value = false;
+        steinCountdown.value = 0;
+      } else if (kDebugMode) {
+        debugPrint('getSteinEdgeInfo error: ${res.data['message']}');
       }
     } catch (e) {
       if (kDebugMode) debugPrint('getSteinEdgeInfo: $e');
+    }
+  }
+
+  void onSteinPosition(Duration position) {
+    if (graphVersion == null ||
+        _steinBusy ||
+        steinEdgeInfo == null ||
+        steinIsLeaf ||
+        steinIsAutoJump) {
+      return;
+    }
+    if (steinVisibleChoices.isEmpty) return;
+    final durationMs = plPlayerController.durationInMilliseconds > 0
+        ? plPlayerController.durationInMilliseconds
+        : (data.timeLength ?? 0);
+    if (durationMs <= 0) return;
+    final remaining = durationMs - position.inMilliseconds;
+    final shouldShow = remaining <= steinLeadMs;
+    if (showSteinEdgeInfo.value != shouldShow) {
+      showSteinEdgeInfo.value = shouldShow;
+    }
+  }
+
+  Choice? _steinDefaultChoice(List<Choice> choices) {
+    for (final choice in choices) {
+      if (choice.isDefault == 1) return choice;
+    }
+    return null;
+  }
+
+  void _bringSteinIntoView() {
+    if (isFullScreen) return;
+    animToTop();
+  }
+
+  void _scheduleAutoSteinChoice(Choice choice, Duration delay) {
+    _steinAutoTimer?.cancel();
+    _steinAutoTimer = Timer(delay, () {
+      _steinAutoTimer = null;
+      if (!isClosed && !_steinBusy) {
+        unawaited(onSteinChoice(choice));
+      }
+    });
+  }
+
+  void _startSteinCountdown(int totalMs, Choice defaultChoice) {
+    _steinCountdownTimer?.cancel();
+    final total = totalMs < 3000
+        ? 3000
+        : (totalMs > 120000 ? 120000 : totalMs);
+    var left = total;
+    steinCountdown.value = (left / 1000).ceil();
+    _steinCountdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      left -= 1000;
+      if (left <= 0) {
+        timer.cancel();
+        _steinCountdownTimer = null;
+        steinCountdown.value = 0;
+        if (!isClosed && !_steinBusy) {
+          unawaited(onSteinChoice(defaultChoice));
+        }
+      } else {
+        steinCountdown.value = (left / 1000).ceil();
+      }
+    });
+  }
+
+  /// 当前互动片段播放完成时调用；返回 true 表示已接管后续（连播/选项/结局）。
+  bool handleSteinCompleted() {
+    if (graphVersion == null) return false;
+    if (_steinBusy) return true;
+    if (_steinCompletionHandled) return true;
+    final info = steinEdgeInfo;
+    if (info == null) return false;
+    _steinCompletionHandled = true;
+    _bringSteinIntoView();
+    final question = steinQuestion;
+    final choices = steinVisibleChoices;
+
+    if (steinIsLeaf || question == null) {
+      showSteinEdgeInfo.value = true;
+      return true;
+    }
+    if (question.type == 0) {
+      showSteinEdgeInfo.value = false;
+      if (choices.isNotEmpty) {
+        _scheduleAutoSteinChoice(
+          choices.first,
+          const Duration(milliseconds: 350),
+        );
+      } else {
+        showSteinEdgeInfo.value = true;
+      }
+      return true;
+    }
+
+    showSteinEdgeInfo.value = true;
+    if (choices.isEmpty) return true;
+    final defaultChoice = _steinDefaultChoice(choices);
+    if (question.pauseVideo == 1) {
+      final duration = question.duration ?? -1;
+      if (duration > 0 && defaultChoice != null) {
+        _startSteinCountdown(duration, defaultChoice);
+      }
+    } else if (defaultChoice != null) {
+      _scheduleAutoSteinChoice(
+        defaultChoice,
+        const Duration(milliseconds: 900),
+      );
+    }
+    return true;
+  }
+
+  Future<void> onSteinChoice(Choice choice) async {
+    if (_steinBusy || isClosed) return;
+    final edgeId = choice.id;
+    if (edgeId == null) return;
+    _cancelSteinTimers();
+    final currentInfo = steinEdgeInfo;
+    final currentCid = cid.value;
+    final varsBefore = Map<String, double>.from(_steinVars);
+    if (currentInfo != null && steinQuestion?.type != 0) {
+      _steinHistory.add(
+        _SteinHistoryEntry(
+          info: currentInfo,
+          vars: varsBefore,
+          edgeId: currentInfo.edgeId ?? _steinCurrentEdgeId,
+          cid: currentCid,
+        ),
+      );
+      if (_steinHistory.length > 64) _steinHistory.removeAt(0);
+    }
+    _steinVars
+      ..clear()
+      ..addAll(applySteinAction(choice.nativeAction, varsBefore));
+    showSteinEdgeInfo.value = false;
+    steinCountdown.value = 0;
+    _steinBusy = true;
+    try {
+      final ok = await ugcIntroCtr.onChangeEpisode(choice, isStein: true);
+      if (!ok) {
+        if (currentInfo != null && identical(_steinHistory.lastOrNull?.info, currentInfo)) {
+          _steinHistory.removeLast();
+        }
+        _steinVars
+          ..clear()
+          ..addAll(varsBefore);
+        showSteinEdgeInfo.value = true;
+        return;
+      }
+      _steinCurrentEdgeId = edgeId;
+      await getSteinEdgeInfo(edgeId);
+    } finally {
+      _steinBusy = false;
+    }
+  }
+
+  Future<void> onSteinBack() async {
+    if (_steinBusy || isClosed || !steinCanBack) return;
+    _cancelSteinTimers();
+    final entry = _steinHistory.removeLast();
+    final fake = Choice(id: entry.edgeId, cid: entry.cid);
+    showSteinEdgeInfo.value = false;
+    _steinCompletionHandled = false;
+    _steinBusy = true;
+    try {
+      final ok = await ugcIntroCtr.onChangeEpisode(fake, isStein: true);
+      if (!ok) {
+        _steinHistory.add(entry);
+        showSteinEdgeInfo.value = true;
+        return;
+      }
+      _steinVars
+        ..clear()
+        ..addAll(entry.vars);
+      _steinCurrentEdgeId = entry.edgeId;
+      await getSteinEdgeInfo(entry.edgeId);
+    } finally {
+      _steinBusy = false;
+    }
+  }
+
+  Future<void> onSteinReplay() async {
+    if (_steinBusy || isClosed) return;
+    final edgeId = steinEdgeInfo?.edgeId ?? _steinCurrentEdgeId;
+    final currentCid = cid.value;
+    if (edgeId == null) return;
+    _cancelSteinTimers();
+    final fake = Choice(id: edgeId, cid: currentCid);
+    showSteinEdgeInfo.value = false;
+    _steinCompletionHandled = false;
+    _steinBusy = true;
+    try {
+      final ok = await ugcIntroCtr.onChangeEpisode(fake, isStein: true);
+      if (!ok) {
+        showSteinEdgeInfo.value = true;
+        return;
+      }
+      await getSteinEdgeInfo(edgeId);
+    } finally {
+      _steinBusy = false;
+    }
+  }
+
+  Future<void> onSteinRestart() async {
+    if (_steinBusy || isClosed) return;
+    final root = _steinRoot;
+    if (root == null || root.edgeId == null || root.cid == null) return;
+    final oldHistory = List<_SteinHistoryEntry>.from(_steinHistory);
+    _cancelSteinTimers();
+    _steinHistory.clear();
+    final fake = Choice(id: root.edgeId, cid: root.cid);
+    showSteinEdgeInfo.value = false;
+    _steinCompletionHandled = false;
+    _steinBusy = true;
+    try {
+      final ok = await ugcIntroCtr.onChangeEpisode(fake, isStein: true);
+      if (!ok) {
+        _steinHistory
+          ..clear()
+          ..addAll(oldHistory);
+        showSteinEdgeInfo.value = true;
+        return;
+      }
+      _steinHistory.clear();
+      _steinVars
+        ..clear()
+        ..addAll(root.vars);
+      _steinCurrentEdgeId = root.edgeId;
+      await getSteinEdgeInfo(root.edgeId);
+    } finally {
+      _steinBusy = false;
     }
   }
 
@@ -1823,10 +2204,7 @@ class VideoDetailController extends GetxController
       // interactive video
       if (isUgc && graphVersion == null) {
         try {
-          if (ugcIntroCtr.videoDetail.value.rights?.isSteinGate == 1) {
-            graphVersion = response.interaction?.graphVersion;
-            getSteinEdgeInfo();
-          }
+          unawaited(_startSteinFromInteraction(response.interaction));
         } catch (e) {
           if (kDebugMode) debugPrint('handle stein: $e');
         }
@@ -1930,6 +2308,8 @@ class VideoDetailController extends GetxController
   @override
   void onClose() {
     plPlayerController.onNeedsPlayerInit = null;
+    _cancelSteinTimers();
+    _steinRequestId++;
     if (isEnteringPip) {
       // 正在进入小窗，保留资源
       return;
@@ -2029,9 +2409,17 @@ class VideoDetailController extends GetxController
       // interactive video
       if (!isStein) {
         graphVersion = null;
+        _steinVars.clear();
+        _steinHistory.clear();
+        _steinRoot = null;
       }
+      _cancelSteinTimers();
+      _steinRequestId++;
+      _steinCompletionHandled = false;
+      _steinCurrentEdgeId = null;
       steinEdgeInfo = null;
       showSteinEdgeInfo.value = false;
+      steinCountdown.value = 0;
     }
   }
 
@@ -2479,4 +2867,18 @@ class VideoDetailController extends GetxController
       res.toast();
     }
   }
+}
+
+class _SteinHistoryEntry {
+  const _SteinHistoryEntry({
+    required this.info,
+    required this.vars,
+    required this.edgeId,
+    required this.cid,
+  });
+
+  final EdgeInfoData? info;
+  final Map<String, double> vars;
+  final int? edgeId;
+  final int? cid;
 }

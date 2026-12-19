@@ -136,6 +136,9 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
       }
       videoDetail.value = response;
       updateIndex(data: response);
+      // 视频详情可能晚于播放器初始化；播放器首次取 playinfo 时 rights 还未就绪
+      // 会错过互动图初始化，这里在详情到达后再补一次。
+      unawaited(videoDetailCtr.ensureSteinInitialized());
       try {
         if (videoDetailCtr.cover.value.isEmpty ||
             (videoDetailCtr.videoUrl.isNullOrEmpty &&

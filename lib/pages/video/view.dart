@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io' show Platform;
+import 'dart:math' as math;
 
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -23,6 +24,7 @@ import 'package:PiliPlus/models/common/list_order.dart';
 import 'package:PiliPlus/models/common/pgc_episode_type.dart';
 import 'package:PiliPlus/models_new/pgc/pgc_info_model/result.dart';
 import 'package:PiliPlus/models_new/video/video_stein_edgeinfo/choice.dart';
+import 'package:PiliPlus/models_new/video/video_stein_edgeinfo/question.dart';
 import 'package:PiliPlus/models_new/video/video_tag/data.dart';
 import 'package:PiliPlus/pages/ai_chat/controller.dart';
 import 'package:PiliPlus/pages/ai_chat/view.dart';
@@ -675,6 +677,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     }
     videoDetailController.playedTime = position;
     videoDetailController.danmakuMaskController.updatePosition(position);
+    videoDetailController.onSteinPosition(position);
   }
 
   @override
@@ -730,19 +733,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     }
 
     if (status.isCompleted) {
-      try {
-        if (videoDetailController
-                .steinEdgeInfo
-                ?.edges
-                ?.questions
-                ?.firstOrNull
-                ?.choices
-                ?.isNotEmpty ==
-            true) {
-          videoDetailController.showSteinEdgeInfo.value = true;
-          return;
-        }
-      } catch (_) {}
+      if (videoDetailController.handleSteinCompleted()) return;
 
       bool exitFlag = true;
 
@@ -2237,7 +2228,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         //   ),
         // ),
 
-        Obx(_buildSteinEdge),
+        Positioned.fill(child: Obx(_buildSteinEdge)),
 
         ?overlay,
       ],
@@ -2246,61 +2237,316 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
   }
 
-  Widget _buildSteinItem(Choice item) {
+  Widget _buildSteinItem(Choice item, {bool coordinate = false}) {
     return FilledButton.tonal(
       style: FilledButton.styleFrom(
         shape: const RoundedRectangleBorder(
           borderRadius: .all(.circular(6)),
         ),
         backgroundColor: theme.colorScheme.secondaryContainer.withValues(
-          alpha: 0.8,
+          alpha: coordinate ? 0.92 : 0.8,
         ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 15,
-          vertical: 10,
+        foregroundColor: theme.colorScheme.onSecondaryContainer,
+        padding: EdgeInsets.symmetric(
+          horizontal: coordinate ? 9 : 15,
+          vertical: coordinate ? 6 : 10,
         ),
         visualDensity: VisualDensity.compact,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        minimumSize: Size.zero,
+        textStyle: coordinate
+            ? const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)
+            : null,
       ),
-      onPressed: () {
-        ugcIntroController.onChangeEpisode(item, isStein: true);
-        videoDetailController.getSteinEdgeInfo(item.id);
+      onPressed: videoDetailController.steinBusy
+          ? null
+          : () => unawaited(videoDetailController.onSteinChoice(item)),
+      child: Text(
+        item.option ?? '',
+        maxLines: coordinate ? 2 : null,
+        overflow: coordinate ? TextOverflow.ellipsis : null,
+        textAlign: item.textAlign == 4 ? TextAlign.center : TextAlign.left,
+      ),
+    );
+  }
+
+  Widget _buildSteinAction(IconData icon, String label, VoidCallback? onPressed) {
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 16),
+      label: Text(label, style: const TextStyle(fontSize: 12)),
+      style: TextButton.styleFrom(
+        visualDensity: VisualDensity.compact,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+    );
+  }
+
+  Widget _buildSteinInlineActions({bool showRestart = false}) {
+    final ctr = videoDetailController;
+    final disabled = ctr.steinBusy;
+    return Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      alignment: WrapAlignment.center,
+      children: [
+        if (ctr.steinCanBack)
+          _buildSteinAction(
+            Icons.undo_rounded,
+            '回溯',
+            disabled ? null : () => unawaited(ctr.onSteinBack()),
+          ),
+        _buildSteinAction(
+          Icons.replay_rounded,
+          '重播本段',
+          disabled ? null : () => unawaited(ctr.onSteinReplay()),
+        ),
+        if (showRestart && ctr.steinCanRestart)
+          _buildSteinAction(
+            Icons.restart_alt_rounded,
+            '重新开始',
+            disabled ? null : () => unawaited(ctr.onSteinRestart()),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildSteinBadge(String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.58),
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(color: Colors.white, fontSize: 12),
+      ),
+    );
+  }
+
+  Widget _buildSteinCoordinateChoices(List<Choice> choices) {
+    final dimension = videoDetailController.steinEdgeInfo?.edges?.dimension;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = dimension?.width?.toDouble();
+        final height = dimension?.height?.toDouble();
+        if (width == null ||
+            height == null ||
+            width <= 0 ||
+            height <= 0 ||
+            constraints.maxWidth <= 0 ||
+            constraints.maxHeight <= 0) {
+          return const SizedBox.shrink();
+        }
+        final scale = math.min(
+          constraints.maxWidth / width,
+          constraints.maxHeight / height,
+        );
+        if (!scale.isFinite || scale <= 0) return const SizedBox.shrink();
+        final dx = (constraints.maxWidth - width * scale) / 2;
+        final dy = (constraints.maxHeight - height * scale) / 2;
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            for (final item in choices)
+              Positioned(
+                left: dx + (item.x ?? 0) * scale,
+                top: dy + (item.y ?? 0) * scale,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: math.max(
+                      80,
+                      constraints.maxWidth -
+                          (dx + (item.x ?? 0) * scale) -
+                          6,
+                    ),
+                  ),
+                  child: _buildSteinItem(item, coordinate: true),
+                ),
+              ),
+          ],
+        );
       },
-      child: Text(item.option!),
+    );
+  }
+
+  Widget _buildSteinBottomPanel(List<Choice> choices, Question question) {
+    final ctr = videoDetailController;
+    final title = (question.title ?? '').trim().isNotEmpty
+        ? question.title!.trim()
+        : (ctr.steinTitle ?? '').trim();
+    final controlsVisible = plPlayerController?.showControls.value == true;
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16, 0, 16, controlsVisible ? 75 : 16),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+            decoration: BoxDecoration(
+              color: colorScheme.surfaceContainerHigh.withValues(alpha: 0.95),
+              borderRadius: const BorderRadius.all(Radius.circular(14)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (title.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                if (ctr.steinCountdown.value > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      '${ctr.steinCountdown.value} 秒后自动选择默认项',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                if (choices.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      '当前没有可点击的选项',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.outline,
+                      ),
+                    ),
+                  )
+                else
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final item in choices) _buildSteinItem(item),
+                    ],
+                  ),
+                const SizedBox(height: 4),
+                _buildSteinInlineActions(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSteinEnding() {
+    final ctr = videoDetailController;
+    final title = (ctr.steinTitle ?? '').trim();
+    final controlsVisible = plPlayerController?.showControls.value == true;
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16, 0, 16, controlsVisible ? 75 : 24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            decoration: BoxDecoration(
+              color: colorScheme.surfaceContainerHigh.withValues(alpha: 0.96),
+              borderRadius: const BorderRadius.all(Radius.circular(14)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      ctr.steinIsLeaf
+                          ? Icons.flag_rounded
+                          : Icons.extension_rounded,
+                      size: 18,
+                      color: colorScheme.primary,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      ctr.steinIsLeaf ? '已到达结局' : '互动视频',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                if (title.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                if (!ctr.steinIsLeaf && ctr.steinQuestion == null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      '当前节点没有可用选项',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.outline,
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 6),
+                _buildSteinInlineActions(showRestart: true),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
   Widget _buildSteinEdge() {
-    if (videoDetailController.showSteinEdgeInfo.value) {
-      try {
-        return Align(
-          alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: EdgeInsets.only(
-              left: 16,
-              right: 16,
-              bottom: plPlayerController?.showControls.value == true ? 75 : 16,
-            ),
-            child: Wrap(
-              spacing: 25,
-              runSpacing: 10,
-              children: videoDetailController
-                  .steinEdgeInfo!
-                  .edges!
-                  .questions!
-                  .first
-                  .choices!
-                  .map(_buildSteinItem)
-                  .toList(),
-            ),
+    final ctr = videoDetailController;
+    if (!ctr.showSteinEdgeInfo.value) return const SizedBox.shrink();
+    if (ctr.steinEdgeInfo == null) return const SizedBox.shrink();
+    final question = ctr.steinQuestion;
+    if (ctr.steinIsLeaf || question == null) return _buildSteinEnding();
+    if (question.type == 0) return const SizedBox.shrink();
+    final choices = ctr.steinVisibleChoices;
+    final dimension = ctr.steinEdgeInfo?.edges?.dimension;
+    final canCoordinate =
+        question.type == 2 &&
+        dimension?.width != null &&
+        dimension?.height != null &&
+        choices.isNotEmpty &&
+        choices.every((e) => e.x != null && e.y != null);
+    final controlsVisible = plPlayerController?.showControls.value == true;
+    if (canCoordinate) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          _buildSteinCoordinateChoices(choices),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: controlsVisible ? 75 : 12,
+            child: Center(child: _buildSteinInlineActions()),
           ),
-        );
-      } catch (e) {
-        if (kDebugMode) debugPrint('build stein edges: $e');
-        return const SizedBox.shrink();
-      }
+          if (ctr.steinCountdown.value > 0)
+            Positioned(
+              top: 10,
+              right: 10,
+              child: _buildSteinBadge('${ctr.steinCountdown.value}s 后自动选择'),
+            ),
+        ],
+      );
     }
-    return const SizedBox.shrink();
+    return _buildSteinBottomPanel(choices, question);
   }
 
   Widget localIntroPanel({bool needCtr = true}) {
