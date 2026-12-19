@@ -29,8 +29,8 @@ class Choice extends BaseEpisodeItem {
     final action = json['platform_action'] as String?;
     final jump = parsePlatformAction(action);
     return Choice(
-      id: json['id'] as int? ?? jump?.edgeId,
-      cid: json['cid'] as int? ?? jump?.cid,
+      id: json['id'] as int? ?? jump?.$1,
+      cid: json['cid'] as int? ?? jump?.$2,
       option: json['option'] as String?,
       condition: json['condition'] as String?,
       nativeAction: json['native_action'] as String?,
