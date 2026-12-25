@@ -32,6 +32,7 @@ class VideoLayout
   const VideoLayout({
     super.key,
     required this.layoutType,
+    this.paneWidth,
 
     required this.appBar,
     required this.player,
@@ -45,6 +46,9 @@ class VideoLayout
   });
 
   final VideoLayoutType layoutType;
+
+  /// 左右双栏布局时左侧（播放器）面板宽度；null 时按默认比例自动计算。
+  final double? paneWidth;
 
   final Widget? appBar;
   final Widget player;
@@ -71,6 +75,7 @@ class VideoLayout
   _RenderVideoLayout createRenderObject(BuildContext context) {
     return _RenderVideoLayout(
       layoutType: layoutType,
+      paneWidth: paneWidth,
       padding: padding,
       isVertical: isVertical,
       isPortrait: isPortrait,
@@ -85,6 +90,7 @@ class VideoLayout
   ) {
     renderObject
       ..layoutType = layoutType
+      ..paneWidth = paneWidth
       ..padding = padding
       ..isVertical = isVertical
       ..isPortrait = isPortrait
@@ -101,6 +107,7 @@ class _RenderVideoLayout extends RenderBox
 
   _RenderVideoLayout({
     required this._layoutType,
+    required this._paneWidth,
     required this._padding,
     required this._isVertical,
     required this._isPortrait,
@@ -111,6 +118,13 @@ class _RenderVideoLayout extends RenderBox
   set layoutType(VideoLayoutType value) {
     if (_layoutType == value) return;
     _layoutType = value;
+    markNeedsLayout();
+  }
+
+  double? _paneWidth;
+  set paneWidth(double? value) {
+    if (_paneWidth == value) return;
+    _paneWidth = value;
     markNeedsLayout();
   }
 
@@ -179,12 +193,18 @@ class _RenderVideoLayout extends RenderBox
       playerHeight = maxHeight;
       rightWidth = 0.0;
     } else {
-      playerWidth =
-          clampDouble(maxHeight / maxWidth * 1.08, 0.5, 0.7) * maxWidth;
-      rightWidth = maxWidth - playerWidth;
-      if (maxWidth >= 720) {
-        rightWidth = clampDouble(rightWidth, 360, 425);
-        playerWidth = maxWidth - rightWidth;
+      if (_paneWidth case final width?) {
+        // 页面比例由 VideoPaneResizer 计算并传入
+        playerWidth = width;
+        rightWidth = maxWidth - playerWidth;
+      } else {
+        playerWidth =
+            clampDouble(maxHeight / maxWidth * 1.08, 0.5, 0.7) * maxWidth;
+        rightWidth = maxWidth - playerWidth;
+        if (maxWidth >= 720) {
+          rightWidth = clampDouble(rightWidth, 360, 425);
+          playerWidth = maxWidth - rightWidth;
+        }
       }
       playerHeight = (playerWidth - padding.left) / Style.aspectRatio16x9;
     }

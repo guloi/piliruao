@@ -1008,17 +1008,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
       BottomControlType.qa => Obx(
         () {
-          final VideoQuality? currentVideoQa =
-              videoDetailController.currentVideoQa.value;
-          if (currentVideoQa == null) {
-            return const SizedBox.shrink();
-          }
-          final PlayUrlModel videoInfo = videoDetailController.data;
-          if (videoInfo.dash == null) {
-            return const SizedBox.shrink();
-          }
-          final videoFormat = videoInfo.supportFormats!;
-          final availableQa = videoInfo.dash!.video!.availableVideoQualities;
+          final currentVideoQa = videoDetailController.currentVideoQa.value;
+          if (currentVideoQa == null) return const SizedBox.shrink();
           return StaticPopupMenuButton<int>(
             tooltip: '画质',
             requestFocus: false,
@@ -1486,7 +1477,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           );
           // 音量增强：触达 1.0 时提示再次滑动才能突破
           if (volumeRaw > 1.0 &&
-              !plPlayerController.volumeBoostUnlocked &&
+              !plPlayerController.isVolumeBoostUnlocked &&
               Pref.enableAppVolume &&
               Pref.enableVolumeBoost) {
             SmartDialog.showToast('再次滑动以突破 100%');
@@ -1768,7 +1759,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           );
           // 音量增强：触达 1.0 时提示再次滑动才能突破
           if (volumeRaw > 1.0 &&
-              !plPlayerController.volumeBoostUnlocked &&
+              !plPlayerController.isVolumeBoostUnlocked &&
               Pref.enableAppVolume &&
               Pref.enableVolumeBoost) {
             SmartDialog.showToast('再次滑动以突破 100%');

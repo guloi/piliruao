@@ -108,6 +108,7 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
   Future<void>? Function(Duration position)? onSeek;
   void Function()? onSkipToNext;
   void Function()? onSkipToPrevious;
+  bool Function()? hasEpisodes;
   String? currentHeroTag;
 
   void _clearCallbacks() {
@@ -116,6 +117,7 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     onSeek = null;
     onSkipToNext = null;
     onSkipToPrevious = null;
+    hasEpisodes = null;
   }
 
   void _emitIdleState() {
@@ -204,8 +206,6 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     } catch (_) {}
   }
 
-  bool Function()? hasEpisodes;
-
   BaseAudioController? _findAudioController(String tag) {
     try {
       return Get.find<OnlineAudioController>(tag: tag);
@@ -290,6 +290,27 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     if (!mediaItem.isClosed) mediaItem.add(newMediaItem);
   }
 
+
+  bool _hasEpisodesByHeroTag() {
+    if (currentHeroTag == null) return false;
+    // 优先匹配听视频 controller（online/offline）
+    if (_findAudioController(currentHeroTag!) case final ctr?) {
+      return ctr.playlist != null && ctr.playlist!.length > 1;
+    }
+    try {
+      final ctr = Get.find<UgcIntroController>(tag: currentHeroTag!);
+      return ctr.hasEpisodes;
+    } catch (_) {}
+    try {
+      final ctr = Get.find<PgcIntroController>(tag: currentHeroTag!);
+      return ctr.hasEpisodes;
+    } catch (_) {}
+    try {
+      final ctr = Get.find<LocalIntroController>(tag: currentHeroTag!);
+      return ctr.hasEpisodes;
+    } catch (_) {}
+    return false;
+  }
   Duration? _lastPos;
   _StatusConfig? _lastConfig;
   void onUpdateState(
@@ -342,7 +363,9 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
   }
 
   bool get _hasEpisodes {
-    return hasEpisodes?.call() ?? _findIntroController()?.hasEpisodes ?? false;
+    return hasEpisodes?.call() ??
+        _findIntroController()?.hasEpisodes ??
+        _hasEpisodesByHeroTag();
   }
 
   void _updateState(
@@ -352,7 +375,7 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     required Duration position,
     required double speed,
   }) {
-    final hasEpisodes = _hasEpisodes;
+    final hasEpisodes = !isLive && _hasEpisodes;
 
     final controls = <MediaControl>[
       if (!isLive && hasEpisodes) _skipToPrevious,
