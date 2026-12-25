@@ -23,6 +23,7 @@ import 'package:flutter_markdown_plus_latex/flutter_markdown_plus_latex.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:markdown/markdown.dart' as md;
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class AiChatPage extends CommonSlidePage {
   const AiChatPage({super.key, required this.heroTag});
@@ -1027,7 +1028,7 @@ class _AiChatPageState extends State<AiChatPage>
     final parts = chatCtl.videoParts;
     if (parts.isEmpty) return;
 
-    final selected = await showModalBottomSheet<List<Part>>(
+    final selected = await showAppModalBottomSheet<List<Part>>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

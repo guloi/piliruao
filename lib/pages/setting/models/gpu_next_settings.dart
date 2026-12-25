@@ -7,6 +7,7 @@ import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 /// 「默认 gpu-next」专项设置页。
 ///
@@ -112,7 +113,7 @@ class _GpuNextSettingsPageState extends State<GpuNextSettingsPage> {
     BuildContext context,
     VoidCallback setState,
   ) async {
-    final res = await showDialog<String>(
+    final res = await showAppDialog<String>(
       context: context,
       builder: (context) => SelectDialog<String>(
         title: '杜比视界 profile 5 回退方式',
@@ -140,7 +141,7 @@ class _GpuNextSettingsPageState extends State<GpuNextSettingsPage> {
     BuildContext context,
     VoidCallback setState,
   ) async {
-    final res = await showDialog<String>(
+    final res = await showAppDialog<String>(
       context: context,
       builder: (context) => SelectDialog<String>(
         title: '渲染 API',

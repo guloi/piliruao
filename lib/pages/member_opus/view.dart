@@ -18,6 +18,7 @@ import 'package:PiliPlus/utils/waterfall.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class MemberOpus extends StatefulWidget {
   const MemberOpus({
@@ -90,7 +91,7 @@ class _MemberOpusState extends State<MemberOpus>
                 minRight: kFloatingActionButtonMargin,
                 minBottom: kFloatingActionButtonMargin,
                 child: FloatingActionButton.extended(
-                  onPressed: () => showDialog(
+                  onPressed: () => showAppDialog(
                     context: context,
                     builder: (context) => SimpleDialog(
                       clipBehavior: Clip.hardEdge,

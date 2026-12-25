@@ -38,6 +38,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class MusicDetailPage extends StatefulWidget {
   const MusicDetailPage({super.key});
@@ -239,7 +240,7 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
                   //     onPressed: () {
                   //       final data = controller.infoState.value.dataOrNull;
                   //       if (data != null) {
-                  //         showModalBottomSheet(
+                  //         showAppModalBottomSheet(
                   //           context: context,
                   //           isScrollControlled: true,
                   //           useSafeArea: true,

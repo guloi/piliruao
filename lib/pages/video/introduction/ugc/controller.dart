@@ -46,6 +46,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class UgcIntroController extends CommonIntroController with ReloadMixin {
   late final RxBool expand;
@@ -348,7 +349,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
     final playedTimePos = videoDetailCtr.playedTimePos(addIndex);
     final videoUrl =
         '${HttpString.baseUrl}/video/$bvid/${addIndex ? '?p=${partIndex + 1}' : ''}';
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (_) => SimpleDialog(
         clipBehavior: Clip.hardEdge,
@@ -410,7 +411,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
               ),
               onTap: () {
                 Get.back();
-                showModalBottomSheet(
+                showAppModalBottomSheet(
                   context: context,
                   isScrollControlled: true,
                   useSafeArea: true,

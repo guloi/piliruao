@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class LiveRoomChatPanel extends StatelessWidget {
   const LiveRoomChatPanel({
@@ -337,7 +338,7 @@ class LiveRoomChatPanel extends StatelessWidget {
     if (autoScroll) {
       liveRoomController.autoScroll = false;
     }
-    showMenu(
+    showAppMenu(
       context: context,
       position: RelativeRect.fromLTRB(dx, dy, dx, 0),
       clipBehavior: Clip.antiAlias,

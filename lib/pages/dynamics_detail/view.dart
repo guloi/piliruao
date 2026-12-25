@@ -45,6 +45,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class DynamicDetailPage extends StatefulWidget {
   const DynamicDetailPage({super.key});
@@ -545,7 +546,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                               icon: FontAwesomeIcons.shareFromSquare,
                               text: '转发',
                               stat: forward,
-                              onPressed: (_) => showModalBottomSheet(
+                              onPressed: (_) => showAppModalBottomSheet(
                                 context: context,
                                 useSafeArea: true,
                                 isScrollControlled: true,

@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/common/widgets/motion/app_page_transitions.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoThemeData;
@@ -179,11 +180,14 @@ abstract final class ThemeUtils {
           shadowColor: WidgetStatePropertyAll(Colors.transparent),
         ),
       ),
-      pageTransitionsTheme: PageTransitionsTheme(
+      pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: Pref.enablePredictiveBack
-              ? const PredictiveBackPageTransitionsBuilder()
-              : const ZoomPageTransitionsBuilder(),
+          TargetPlatform.android: AppMotionPageTransitionsBuilder(),
+          TargetPlatform.iOS: AppMotionPageTransitionsBuilder(),
+          TargetPlatform.macOS: AppMotionPageTransitionsBuilder(),
+          TargetPlatform.windows: AppMotionPageTransitionsBuilder(),
+          TargetPlatform.linux: AppMotionPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: AppMotionPageTransitionsBuilder(),
         },
       ),
     );

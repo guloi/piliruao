@@ -13,6 +13,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class PlaySpeedPage extends StatefulWidget {
   const PlaySpeedPage({super.key});
@@ -58,7 +59,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
   // 添加自定义倍速
   void onAddSpeed() {
     String initialValue = '';
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('添加倍速'),
@@ -114,7 +115,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
 
   // 设定倍速弹窗
   void showBottomSheet(ThemeData theme, int index) {
-    showModalBottomSheet(
+    showAppModalBottomSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,

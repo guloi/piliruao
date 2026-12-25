@@ -18,6 +18,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class _SettingsModel {
   final SettingType type;
@@ -259,7 +260,7 @@ class _SettingPageState extends State<SettingPage> {
   }
 
   Future<void> _logoutDialog(BuildContext context) async {
-    final result = await showDialog<Set<LoginAccount>>(
+    final result = await showAppDialog<Set<LoginAccount>>(
       context: context,
       builder: (context) => MultiSelectDialog<LoginAccount>(
         title: '选择要登出的账号uid',
@@ -271,7 +272,7 @@ class _SettingPageState extends State<SettingPage> {
     );
     if (!context.mounted || result == null || result.isEmpty) return;
 
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (context) {
         return AlertDialog(

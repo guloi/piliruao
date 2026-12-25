@@ -13,6 +13,7 @@ import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class WhisperBlockPage extends StatefulWidget {
   const WhisperBlockPage({
@@ -149,7 +150,7 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
 
   void _onAdd() {
     String keyword = '';
-    showModalBottomSheet(
+    showAppModalBottomSheet(
       context: context,
       enableDrag: false,
       useSafeArea: true,

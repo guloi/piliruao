@@ -1,6 +1,7 @@
 import 'package:PiliPlus/services/download/download_folder_service.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 /// 新建 / 重命名文件夹的名称输入。
 Future<String?> showDownloadFolderNameDialog({
@@ -9,7 +10,7 @@ Future<String?> showDownloadFolderNameDialog({
   String? initialValue,
 }) async {
   final controller = TextEditingController(text: initialValue);
-  final value = await showDialog<String>(
+  final value = await showAppDialog<String>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(title),
@@ -55,7 +56,7 @@ Future<List<String>?> showDownloadFolderPickerDialog({
     return null;
   }
   final selectedIds = <String>{};
-  return showDialog<List<String>>(
+  return showAppDialog<List<String>>(
     context: context,
     builder: (dialogContext) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(

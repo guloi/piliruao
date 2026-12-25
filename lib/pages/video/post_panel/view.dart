@@ -24,6 +24,7 @@ import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class PostPanel extends CommonSlidePage {
   const PostPanel({
@@ -129,7 +130,7 @@ class PostPanel extends CommonSlidePage {
                   ],
                 );
                 if (PlatformUtils.isDesktop || MediaQuery.isTabletOf(context)) {
-                  res = await showDialog<String>(
+                  res = await showAppDialog<String>(
                     context: context,
                     builder: (context) => AlertDialog(
                       content: textField,
@@ -154,7 +155,7 @@ class PostPanel extends CommonSlidePage {
                     ),
                   );
                 } else {
-                  res = await showModalBottomSheet<String>(
+                  res = await showAppModalBottomSheet<String>(
                     context: context,
                     useSafeArea: true,
                     isScrollControlled: true,
@@ -300,7 +301,7 @@ class _PostPanelState extends State<PostPanel>
               minBottom: kFloatingActionButtonMargin,
               child: FloatingActionButton(
                 tooltip: '提交',
-                onPressed: () => showDialog(
+                onPressed: () => showAppDialog(
                   context: context,
                   builder: (context) => AlertDialog(
                     title: const Text('确定无误再提交'),

@@ -24,6 +24,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_all_linux/webview_all_linux.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 import 'package:webview_platform_interface/webview_platform_interface.dart'
     hide WebResourceResponse;
 
@@ -450,7 +451,7 @@ document.styleSheets[0].insertRule('#app__display-area > div.control-panel {disp
                 },
                 onDownloadStartRequest: Platform.isAndroid
                     ? (controller, request) {
-                        showDialog(
+                        showAppDialog(
                           context: context,
                           builder: (context) {
                             String suggestedFilename = request.suggestedFilename

@@ -35,6 +35,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 typedef OnChangePgcEpisode = Function(
   BaseEpisodeItem episode, {
@@ -171,7 +172,7 @@ class PgcIntroController extends CommonIntroController {
   void actionShareVideo(BuildContext context) {
     String videoUrl =
         '${HttpString.baseUrl}/bangumi/play/ep$epId${videoDetailCtr.playedTimePos(false)}';
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (_) => SimpleDialog(
         clipBehavior: Clip.hardEdge,
@@ -209,7 +210,7 @@ class PgcIntroController extends CommonIntroController {
               onPressed: () {
                 Get.back();
                 final item = findEpisode(cid.value);
-                showModalBottomSheet(
+                showAppModalBottomSheet(
                   context: context,
                   isScrollControlled: true,
                   useSafeArea: true,

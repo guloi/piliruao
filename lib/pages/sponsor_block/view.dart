@@ -25,6 +25,7 @@ import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class SponsorBlockPage extends StatefulWidget {
   const SponsorBlockPage({super.key});
@@ -89,7 +90,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
         dense: true,
         onTap: () {
           _textController.text = _blockLimit.toString();
-          showDialog(
+          showAppDialog(
             context: context,
             builder: (_) => AlertDialog(
               title: Text('最短片段时长', style: titleStyle),
@@ -158,7 +159,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
         onTap: () {
           final key = GlobalKey<FormFieldState<String>>();
           _textController.text = _userId;
-          showDialog(
+          showAppDialog(
             context: context,
             builder: (_) {
               return AlertDialog(
@@ -364,7 +365,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
       return ListTile(
         dense: true,
         onTap: () async {
-          final result = await showDialog<SponsorBlockServerResult>(
+          final result = await showAppDialog<SponsorBlockServerResult>(
             context: context,
             builder: (_) =>
                 SponsorBlockServerDialog(currentServer: _blockServer),
@@ -432,7 +433,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
     Color color,
     Pair<SegmentType, SkipType> item,
   ) {
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (_) => AlertDialog(
         clipBehavior: Clip.hardEdge,

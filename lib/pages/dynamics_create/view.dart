@@ -36,6 +36,7 @@ import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide showTimePicker;
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class CreateDynPanel extends CommonRichTextPubPage {
   const CreateDynPanel({
@@ -73,7 +74,7 @@ class CreateDynPanel extends CommonRichTextPubPage {
     Pair<int, String>? topic,
     ({Object dynId, Object? repostDynId})? editConfig,
     VoidCallback? onSuccess,
-  }) => showModalBottomSheet(
+  }) => showAppModalBottomSheet(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,

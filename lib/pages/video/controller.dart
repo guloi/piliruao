@@ -103,6 +103,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart' hide Subtitle;
 import 'package:path/path.dart' as path;
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 typedef SubtitleData = ({bool isData, String id});
 
@@ -2898,7 +2899,7 @@ class VideoDetailController extends GetxController
           : cid.value;
       final index = episodes.indexWhere((e) => e.cid == targetCid);
 
-      showModalBottomSheet(
+      showAppModalBottomSheet(
         context: context,
         useSafeArea: true,
         isScrollControlled: true,
@@ -2950,7 +2951,7 @@ class VideoDetailController extends GetxController
         border: const OutlineInputBorder(),
       ),
     );
-    showDialog(
+    showAppDialog(
       context: Get.context!,
       builder: (context) => AlertDialog(
         constraints: Style.dialogFixedConstraints,

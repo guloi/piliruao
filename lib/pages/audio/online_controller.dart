@@ -38,6 +38,7 @@ import 'package:fixnum/fixnum.dart' show Int64;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class OnlineAudioController extends GetxController
     with
@@ -357,7 +358,7 @@ class OnlineAudioController extends GetxController
       : '${HttpString.baseUrl}/audio/au$oid';
 
   void actionShareVideo(BuildContext context) {
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (_) => SimpleDialog(
         clipBehavior: .hardEdge,
@@ -411,7 +412,7 @@ class OnlineAudioController extends GetxController
   void _onShareToDyn(BuildContext context) {
     Get.back();
     if (audioItem.value case DetailItem(:final arc, :final owner)) {
-      showModalBottomSheet(
+      showAppModalBottomSheet(
         context: context,
         useSafeArea: true,
         isScrollControlled: true,

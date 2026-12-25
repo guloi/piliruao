@@ -66,6 +66,7 @@ import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart' hide showBottomSheet;
 import 'package:media_kit/media_kit.dart' show NativePlayer;
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class HeaderControl extends StatefulWidget {
   const HeaderControl({
@@ -549,7 +550,7 @@ class HeaderControlState extends State<HeaderControl>
                     ),
                     onTap: () async {
                       Get.back();
-                      final result = await showDialog<CdnSelectResult>(
+                      final result = await showAppDialog<CdnSelectResult>(
                         context: context,
                         builder: (context) => CdnSelectDialog(
                           sample: videoInfo.dash?.video?.firstOrNull,
@@ -835,7 +836,7 @@ class HeaderControlState extends State<HeaderControl>
     final vo = controller?.infoVoLabel ?? player.getProperty('current-vo');
     final volume =
         '${(double.tryParse(player.getProperty('volume')) ?? 0).toStringAsFixed(1)}%';
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (context) {
         final state = player.state;
@@ -1204,7 +1205,7 @@ class HeaderControlState extends State<HeaderControl>
   }
 
   void onExportSubtitle() {
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (context) {
         SubtitleFormat format = .vtt;

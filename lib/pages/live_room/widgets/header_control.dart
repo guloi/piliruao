@@ -30,6 +30,7 @@ import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart' show NativePlayer;
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 const _kBtnHeight = 30.0;
 
@@ -401,7 +402,7 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
       SmartDialog.showToast('直播流信息未就绪');
       return;
     }
-    showModalBottomSheet(
+    showAppModalBottomSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,

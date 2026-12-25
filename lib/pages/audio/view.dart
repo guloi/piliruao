@@ -60,6 +60,7 @@ import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart' hide DraggableScrollableSheet;
 import 'package:path/path.dart' as path;
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class AudioPage extends StatefulWidget {
   const AudioPage({super.key});
@@ -278,7 +279,7 @@ class _AudioPageState extends State<AudioPage> {
       );
       positon.jumpTo(adjustOffset);
     });
-    showModalBottomSheet(
+    showAppModalBottomSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
@@ -453,7 +454,7 @@ class _AudioPageState extends State<AudioPage> {
       );
       positon.jumpTo(adjustOffset);
     });
-    showModalBottomSheet(
+    showAppModalBottomSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
@@ -679,7 +680,7 @@ class _AudioPageState extends State<AudioPage> {
   }
 
   void _showPlaySettings() {
-    showModalBottomSheet(
+    showAppModalBottomSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
@@ -805,7 +806,7 @@ class _AudioPageState extends State<AudioPage> {
   }
 
   void _showMore() {
-    showModalBottomSheet(
+    showAppModalBottomSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,

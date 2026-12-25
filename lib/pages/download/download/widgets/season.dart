@@ -15,6 +15,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 /// 合集卡片：一个 UGC 合集就是一个合集，PGC 一季走 [PageInfoItem]。
 ///
@@ -61,7 +62,7 @@ class SeasonInfoItem<T extends MultiSelectData> extends StatelessWidget {
         return;
       }
       final menuContext = context;
-      showDialog(
+      showAppDialog(
         context: context,
         builder: (context) => SimpleDialog(
           clipBehavior: Clip.hardEdge,

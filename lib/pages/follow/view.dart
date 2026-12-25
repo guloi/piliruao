@@ -20,6 +20,7 @@ import 'package:PiliPlus/utils/utils.dart';
 import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class FollowPage extends StatefulWidget {
   const FollowPage({super.key});
@@ -225,7 +226,7 @@ class _FollowPageState extends State<FollowPage>
   }
 
   void _onHandleTag(int index, MemberTagItemModel item) {
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (context) => SimpleDialog(
         clipBehavior: Clip.hardEdge,

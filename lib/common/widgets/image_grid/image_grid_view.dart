@@ -36,6 +36,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class ImageModel {
   ImageModel({
@@ -163,7 +164,7 @@ class ImageGridView extends StatelessWidget {
   void _showMenu(BuildContext context, int index, Offset offset) {
     HapticFeedback.mediumImpact();
     final item = picArr[index];
-    showMenu(
+    showAppMenu(
       context: context,
       position: PageUtils.menuPosition(offset),
       clipBehavior: Clip.antiAlias,

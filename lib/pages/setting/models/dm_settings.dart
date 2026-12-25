@@ -15,6 +15,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 List<SettingsModel> get dmSettings => [
   const SwitchModel(
@@ -96,7 +97,7 @@ List<SettingsModel> get dmSettings => [
 
 void _showDmHeightDialog(BuildContext context, VoidCallback setState) {
   String danmakuLineHeight = Pref.danmakuLineHeight.toString();
-  showDialog(
+  showAppDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: const Text('弹幕行高'),
@@ -140,7 +141,7 @@ Future<void> _showDmChartSourceDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<DmChartSource>(
+  final res = await showAppDialog<DmChartSource>(
     context: context,
     builder: (context) => SelectDialog<DmChartSource>(
       title: '高能进度条',

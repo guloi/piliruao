@@ -22,6 +22,7 @@ import 'package:PiliPlus/utils/scroll_offset_helper.dart'
     show calcItemCenteredOffset;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class PopularSeriesPage extends StatefulWidget {
   const PopularSeriesPage({super.key});
@@ -216,7 +217,7 @@ class _PopularSeriesPageState extends State<PopularSeriesPage>
       );
       position.jumpTo(offset);
     });
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (context) => Dialog(
         clipBehavior: .hardEdge,

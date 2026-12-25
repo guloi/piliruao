@@ -398,7 +398,13 @@ abstract final class SettingBoxKey {
       githubSyncBranch = 'githubSyncBranch',
       githubSyncPath = 'githubSyncPath',
       githubSyncToken = 'githubSyncToken',
-      githubSyncPagesUrl = 'githubSyncPagesUrl';
+      githubSyncPagesUrl = 'githubSyncPagesUrl',
+      motionEnabled = 'motionEnabled',
+      motionCurveType = 'motionCurveType',
+      motionDurationScale = 'motionDurationScale',
+      motionPageTransition = 'motionPageTransition',
+      motionOverlay = 'motionOverlay',
+      motionWidget = 'motionWidget';
 }
 
 abstract final class LocalCacheKey {

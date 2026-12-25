@@ -11,6 +11,7 @@ import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 /// HDR / 杜比视界专项设置页。
 ///
@@ -244,7 +245,7 @@ Future<void> _showHdrBackendDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<String>(
+  final res = await showAppDialog<String>(
     context: context,
     builder: (context) => SelectDialog<String>(
       title: 'HDR 渲染后端',
@@ -279,7 +280,7 @@ Future<void> _showHdrDebugDialog(
       ? info
       : '$info\n\n--- 原生层 ---\n$surfaceInfo';
   final detail = '$hint$body';
-  await showDialog<void>(
+  await showAppDialog<void>(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setDialogState) => AlertDialog(
@@ -338,7 +339,7 @@ Future<void> _showHdrOutputModeDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<String>(
+  final res = await showAppDialog<String>(
     context: context,
     builder: (context) => SelectDialog<String>(
       title: 'HDR 输出模式',
@@ -363,7 +364,7 @@ Future<void> _showHdrToneMappingDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<String>(
+  final res = await showAppDialog<String>(
     context: context,
     builder: (context) => SelectDialog<String>(
       title: 'HDR 色调映射',
@@ -382,7 +383,7 @@ Future<void> _showHdrTargetPeakDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<int>(
+  final res = await showAppDialog<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
       title: 'HDR 目标峰值亮度',
@@ -403,7 +404,7 @@ Future<void> _showHdrHwdecDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<String>(
+  final res = await showAppDialog<String>(
     context: context,
     builder: (context) => SelectDialog<String>(
       title: 'HDR 解码方式',
@@ -428,7 +429,7 @@ Future<void> _showDoviAudioOffsetDialog(
   VoidCallback setState,
 ) async {
   var value = Pref.doviAudioOffset.clamp(-500, 500).toDouble();
-  final result = await showDialog<int>(
+  final result = await showAppDialog<int>(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setDialogState) => AlertDialog(
@@ -515,7 +516,7 @@ Future<void> _showHdrPresetDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<int>(
+  final res = await showAppDialog<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
       title: '快捷配置',

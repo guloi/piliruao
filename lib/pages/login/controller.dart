@@ -24,6 +24,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class LoginPageController extends GetxController
     with GetSingleTickerProviderStateMixin {
@@ -439,7 +440,7 @@ class LoginPageController extends GetxController
 
         TextEditingController textFieldController = TextEditingController();
         String captchaKey = '';
-        showDialog(
+        showAppDialog(
           context: Get.context!,
           builder: (context) => AlertDialog(
             titlePadding: const .only(left: 16, top: 18, right: 16, bottom: 12),
@@ -840,7 +841,7 @@ class LoginPageController extends GetxController
       ),
     };
     bool quickSelect = selectAccount.every((e) => e == selectAccount.first);
-    return showDialog(
+    return showAppDialog(
       context: parentContext,
       builder: (context) {
         final colorScheme = ColorScheme.of(context);

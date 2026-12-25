@@ -33,6 +33,7 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mime/mime.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -177,7 +178,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 _item(
                   title: '性别',
                   text: _sex(response.sex!),
-                  onTap: () => showDialog(
+                  onTap: () => showAppDialog(
                     context: context,
                     builder: (context_) => _sexDialog(response.sex!),
                   ),
@@ -287,7 +288,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }) {
     _textController.text = text;
     final lines = type == ProfileType.uname ? 1 : 4;
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (BuildContext context) {
         final theme = Theme.of(context);

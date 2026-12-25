@@ -11,6 +11,7 @@ import 'package:PiliPlus/pages/search/controller.dart' show DebounceStreamState;
 import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class SelectTopicPanel extends StatefulWidget {
   const SelectTopicPanel({
@@ -27,7 +28,7 @@ class SelectTopicPanel extends StatefulWidget {
     double offset = 0,
     ValueChanged<double>? onCachePos,
   }) {
-    return showModalBottomSheet<TopicItem?>(
+    return showAppModalBottomSheet<TopicItem?>(
       context: Get.context!,
       useSafeArea: true,
       isScrollControlled: true,

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class WebLoginView extends StatefulWidget {
   const WebLoginView({
@@ -233,7 +234,7 @@ class _WebLoginViewState extends State<WebLoginView>
       return;
     }
     final target = uri.uriValue;
-    final open = await showDialog<bool>(
+    final open = await showAppDialog<bool>(
       context: this.context,
       builder: (context) => AlertDialog(
         title: const Text('打开外部应用'),

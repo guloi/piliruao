@@ -49,6 +49,7 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide Image, LoadingIndicator;
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 ///
 /// created by dom on 2026/02/14
@@ -500,7 +501,7 @@ class _GalleryViewerState extends State<GalleryViewer>
     final item = widget.sources[_currIndex.value];
     if (item.sourceType == .fileImage) return;
     HapticFeedback.mediumImpact();
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (context) => SimpleDialog(
         clipBehavior: Clip.hardEdge,
@@ -578,7 +579,7 @@ class _GalleryViewerState extends State<GalleryViewer>
   void _showDesktopMenu(TapUpDetails details) {
     final item = widget.sources[_currIndex.value];
     if (item.sourceType == .fileImage) return;
-    showMenu(
+    showAppMenu(
       context: context,
       position: PageUtils.menuPosition(details.globalPosition),
       clipBehavior: Clip.antiAlias,

@@ -58,6 +58,7 @@ import 'package:flutter/foundation.dart' show kDebugMode, kReleaseMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 part 'package:PiliPlus/pages/live_room/controller_mixin/block.dart';
 part 'package:PiliPlus/pages/live_room/controller_mixin/data.dart';
@@ -439,7 +440,7 @@ class LiveRoomController extends GetxController
   }
 
   void _showDialog(String title) {
-    showDialog(
+    showAppDialog(
       context: Get.context!,
       builder: (_) => AlertDialog(
         title: Text(title),

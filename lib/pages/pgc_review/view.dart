@@ -9,6 +9,7 @@ import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class PgcReviewPage extends StatefulWidget {
   const PgcReviewPage({
@@ -110,7 +111,7 @@ class _PgcReviewPageState extends State<PgcReviewPage>
         minRight: kFloatingActionButtonMargin,
         minBottom: kFloatingActionButtonMargin,
         child: FloatingActionButton(
-          onPressed: () => showDialog(
+          onPressed: () => showAppDialog(
             context: context,
             builder: (context) => SimpleDialog(
               clipBehavior: Clip.hardEdge,
@@ -120,7 +121,7 @@ class _PgcReviewPageState extends State<PgcReviewPage>
                   child: const Text('写短评', style: TextStyle(fontSize: 14)),
                   onPressed: () {
                     Get.back();
-                    showModalBottomSheet(
+                    showAppModalBottomSheet(
                       context: context,
                       useSafeArea: true,
                       isScrollControlled: true,

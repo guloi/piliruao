@@ -22,6 +22,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:collection/collection.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 typedef OnVote = FutureOr<LoadingState<VoteInfo>> Function(Set<int>, bool);
 
@@ -106,7 +107,7 @@ class _VotePanelState extends State<_VotePanel> {
               if (list != null && list.isNotEmpty) {
                 return GestureDetector(
                   behavior: .opaque,
-                  onTap: () => showDialog(
+                  onTap: () => showAppDialog(
                     context: context,
                     builder: (context) {
                       final colorScheme = ColorScheme.of(context);
@@ -541,7 +542,7 @@ Future<void> showVoteDialog(
   final voteInfo = await DynamicsHttp.voteInfo(voteId);
   if (context.mounted) {
     if (voteInfo case Success(:final response)) {
-      showDialog(
+      showAppDialog(
         context: context,
         builder: (context) => Dialog(
           constraints: const BoxConstraints(),

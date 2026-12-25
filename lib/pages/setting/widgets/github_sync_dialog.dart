@@ -5,9 +5,10 @@ import 'package:PiliPlus/utils/github_config_sync.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 /// 打开「GitHub 设置同步」对话框。
-Future<void> showGithubSyncDialog(BuildContext context) => showDialog(
+Future<void> showGithubSyncDialog(BuildContext context) => showAppDialog(
   context: context,
   builder: (_) => const GithubSyncDialog(),
 );
@@ -144,7 +145,7 @@ class _GithubSyncDialogState extends State<GithubSyncDialog> {
     // 早先版本上传的是「导出到压缩包」的 zip 归档，仍支持导入。
     final isZip = GithubConfigSync.isZipArchive(bytes);
     final size = (bytes.length / 1024).toStringAsFixed(1);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(isZip ? '用云端归档覆盖当前数据？' : '用云端设置覆盖当前设置？'),
@@ -209,7 +210,7 @@ class _GithubSyncDialogState extends State<GithubSyncDialog> {
   Future<bool> _onWarning(String warning) async {
     SmartDialog.dismiss();
     if (!mounted) return false;
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('注意'),

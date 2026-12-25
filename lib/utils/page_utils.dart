@@ -36,6 +36,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 abstract final class PageUtils {
   static RelativeRect menuPosition(Offset offset) {
@@ -95,7 +96,7 @@ abstract final class PageUtils {
     }
 
     if (context.mounted) {
-      showModalBottomSheet(
+      showAppModalBottomSheet(
         context: context,
         builder: (context) => SharePanel(
           content: content,
@@ -153,7 +154,7 @@ abstract final class PageUtils {
     required BuildContext context,
     required FavMixin ctr,
   }) {
-    showModalBottomSheet(
+    showAppModalBottomSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,

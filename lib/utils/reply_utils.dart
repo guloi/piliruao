@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 abstract final class ReplyUtils {
   static void onCheckReply({
@@ -113,7 +114,7 @@ abstract final class ReplyUtils {
         }
         return;
       }
-      showDialog(
+      showAppDialog(
         context: Get.context!,
         barrierDismissible: isManual,
         builder: (context) {

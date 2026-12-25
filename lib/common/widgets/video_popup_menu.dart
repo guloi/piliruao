@@ -21,6 +21,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class _VideoCustomAction {
   final String title;
@@ -145,7 +146,7 @@ class VideoPopupMenu extends StatelessWidget {
     required List<_DialogSection> sections,
     required List<Widget> actions,
   }) {
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (context) {
         final theme = Theme.of(context);
@@ -274,7 +275,7 @@ class VideoPopupMenu extends StatelessWidget {
                 videoItem.owner.mid,
               );
               if (res != null && context.mounted) {
-                showDialog(
+                showAppDialog(
                   context: context,
                   builder: (context) => Dialog(
                     child: Padding(
@@ -393,7 +394,7 @@ class VideoPopupMenu extends StatelessWidget {
                 ],
               );
             } else {
-              showDialog(
+              showAppDialog(
                 context: context,
                 builder: (context) => SimpleDialog(
                   contentPadding: const EdgeInsets.all(24),
@@ -460,7 +461,7 @@ class VideoPopupMenu extends StatelessWidget {
         _VideoCustomAction(
           '拉黑：${videoItem.owner.name}',
           const Icon(MdiIcons.cancel, size: 16),
-          () => showDialog(
+          () => showAppDialog(
             context: context,
             builder: (context) {
               return AlertDialog(

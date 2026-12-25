@@ -4,12 +4,13 @@ import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:flutter/services.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 const String kToastTextDefault = '已到坐标~';
 const kWaitSecDefault = 5;
 
 Future<void> showBvSwitchDialog(BuildContext context) {
-  return showDialog<void>(
+  return showAppDialog<void>(
     context: context,
     builder: (_) => const _BvSwitchDialog(),
   );

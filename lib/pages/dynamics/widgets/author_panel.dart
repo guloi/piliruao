@@ -34,6 +34,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class AuthorPanel extends StatelessWidget {
   final DynamicItemModel item;
@@ -222,7 +223,7 @@ class AuthorPanel extends StatelessWidget {
 
     final commentType = item.basic!.commentType;
 
-    showModalBottomSheet(
+    showAppModalBottomSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
@@ -449,7 +450,7 @@ class AuthorPanel extends StatelessWidget {
                       );
                       if (res case Success(:final response)) {
                         if (context.mounted) {
-                          showDialog(
+                          showAppDialog(
                             context: context,
                             builder: (context) {
                               final selection = response.upReplySelection;
@@ -524,7 +525,7 @@ class AuthorPanel extends StatelessWidget {
                         }
                       }
 
-                      showDialog(
+                      showAppDialog(
                         context: context,
                         builder: (context) => SimpleDialog(
                           clipBehavior: .hardEdge,
@@ -570,7 +571,7 @@ class AuthorPanel extends StatelessWidget {
                   ListTile(
                     onTap: () {
                       Get.back();
-                      showDialog(
+                      showAppDialog(
                         context: context,
                         builder: (context) => AlertDialog(
                           title: const Text('确定删除该动态?'),

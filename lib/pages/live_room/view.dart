@@ -65,6 +65,7 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:piliplus_share/resize_image/image.dart';
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 const _kBtnSize = 34.0;
 const _kBtnIconSize = 22.0;
@@ -1137,7 +1138,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   void _showRank() {
     if (_liveRoomController.ruid case final ruid?) {
       final resumeEpoch = _onPushPopupRoute();
-      showModalBottomSheet(
+      showAppModalBottomSheet(
         context: context,
         useSafeArea: true,
         clipBehavior: .hardEdge,

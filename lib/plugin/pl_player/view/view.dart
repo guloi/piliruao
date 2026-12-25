@@ -90,6 +90,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit_video/media_kit_video.dart' hide SimpleVideo;
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 part 'widgets.dart';
 
@@ -2769,7 +2770,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     WebpPreset preset = WebpPreset.def;
 
     final success =
-        await showDialog<bool>(
+        await showAppDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
             title: const Text('动态截图'),

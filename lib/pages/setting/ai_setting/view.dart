@@ -3,6 +3,7 @@ import 'package:PiliPlus/pages/setting/widgets/searchable_picker.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 /// M3 Filled 文本域：容器用 surfaceContainerHighest 填充、无描边，
 /// 只有底部 active indicator（聚焦时为主题色），标签浮动在填充内，
@@ -470,7 +471,7 @@ class AiSettingPage extends StatelessWidget {
     BuildContext context,
     AiSettingController controller,
   ) {
-    showModalBottomSheet(
+    showAppModalBottomSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
@@ -482,7 +483,7 @@ class AiSettingPage extends StatelessWidget {
   }
 
   Future<bool?> _confirmDeleteTemplate(BuildContext context, String name) {
-    return showDialog<bool>(
+    return showAppDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('删除模板'),
@@ -511,7 +512,7 @@ class AiSettingPage extends StatelessWidget {
     BuildContext context,
     AiSettingController controller,
   ) {
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('恢复默认模板'),
@@ -546,7 +547,7 @@ class AiSettingPage extends StatelessWidget {
     final nameCtl = TextEditingController(text: existing?.name ?? '');
     final promptCtl = TextEditingController(text: existing?.prompt ?? '');
 
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(isEdit ? '编辑模板' : '添加模板'),

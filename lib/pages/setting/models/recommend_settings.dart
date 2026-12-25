@@ -14,6 +14,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 List<SettingsModel> get recommendSettings => [
   NormalModel(
@@ -243,7 +244,7 @@ Future<void> _showRcmdModeDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<List<RcmdSource>>(
+  final res = await showAppDialog<List<RcmdSource>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<RcmdSource>(
       title: const Text('推荐来源（按勾选顺序混排）'),

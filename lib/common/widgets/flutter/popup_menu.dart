@@ -4,6 +4,7 @@
 
 // ignore_for_file: prefer_initializing_formals
 
+import 'package:PiliPlus/utils/motion.dart';
 import 'package:material_ui/material_ui.dart' hide PopupMenuItem;
 import 'package:material_ui/material_ui.dart' as material show PopupMenuItem;
 
@@ -72,7 +73,7 @@ Future<T?> showStaticPositionMenu<T>({
     constraints: constraints,
     clipBehavior: clipBehavior,
     routeSettings: routeSettings,
-    popUpAnimationStyle: popUpAnimationStyle,
+    popUpAnimationStyle: AppMotion.menuStyle(popUpAnimationStyle),
     requestFocus: requestFocus,
   );
 }

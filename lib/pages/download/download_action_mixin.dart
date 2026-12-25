@@ -6,6 +6,7 @@ import 'package:PiliPlus/utils/extension/iterable_ext.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 const kUpdateConcurrency = 10;
 
@@ -205,7 +206,7 @@ mixin BaseDownloadActionMixin<
 
   void _showUpdateMenu(BuildContext context) {
     final renderBox = context.findRenderObject() as RenderBox;
-    showMenu(
+    showAppMenu(
       context: context,
       position: PageUtils.menuPosition(
         renderBox.localToGlobal(renderBox.size.bottomLeft(.zero)),

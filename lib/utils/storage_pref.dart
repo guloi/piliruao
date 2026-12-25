@@ -17,6 +17,7 @@ import 'package:PiliPlus/models/common/follow_order_type.dart';
 import 'package:PiliPlus/models/common/hdr_debug_log_level_type.dart';
 import 'package:PiliPlus/models/common/member/tab_type.dart';
 import 'package:PiliPlus/models/common/mine_tab_type.dart';
+import 'package:PiliPlus/models/common/motion_curve_type.dart';
 import 'package:PiliPlus/models/common/msg/msg_unread_type.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/models/common/rcmd_source.dart';
@@ -1394,6 +1395,37 @@ abstract final class Pref {
         SettingBoxKey.pageTransition,
         defaultValue: Transition.native.index,
       )];
+
+  static bool get enableMotionEffects =>
+      _setting.get(SettingBoxKey.motionEnabled, defaultValue: true);
+
+  static MotionCurveType get motionCurveType {
+    final index = _setting.get(
+      SettingBoxKey.motionCurveType,
+      defaultValue: MotionCurveType.standard.index,
+    );
+    return index is int && index >= 0 && index < MotionCurveType.values.length
+        ? MotionCurveType.values[index]
+        : MotionCurveType.standard;
+  }
+
+  static double get motionDurationScale {
+    final value = _setting.get(
+      SettingBoxKey.motionDurationScale,
+      defaultValue: 1.0,
+    );
+    if (value is! num || !value.isFinite) return 1.0;
+    return value.clamp(0.5, 2.0).toDouble();
+  }
+
+  static bool get motionPageTransition =>
+      _setting.get(SettingBoxKey.motionPageTransition, defaultValue: true);
+
+  static bool get motionOverlay =>
+      _setting.get(SettingBoxKey.motionOverlay, defaultValue: true);
+
+  static bool get motionWidget =>
+      _setting.get(SettingBoxKey.motionWidget, defaultValue: true);
 
   static bool get enableQuickDouble =>
       _setting.get(SettingBoxKey.enableQuickDouble, defaultValue: true);

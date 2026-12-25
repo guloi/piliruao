@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 String? _httpsCover(String? value) {
   final source = value?.trim();
@@ -15,7 +16,7 @@ Future<void> showSteinHistorySheet(
   BuildContext context,
   VideoDetailController ctr,
 ) {
-  return showModalBottomSheet<void>(
+  return showAppModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -197,7 +198,7 @@ Future<void> showSteinInfoSheet(
   BuildContext context,
   VideoDetailController ctr,
 ) {
-  return showModalBottomSheet<void>(
+  return showAppModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,

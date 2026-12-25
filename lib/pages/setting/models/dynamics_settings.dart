@@ -13,6 +13,7 @@ import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 List<SettingsModel> get dynamicsSettings => [
   SplitModel(
@@ -141,7 +142,7 @@ List<SettingsModel> get dynamicsSettings => [
 
 void _showDynDialog(BuildContext context) {
   String dynamicPeriod = Pref.dynamicPeriod.toString();
-  showDialog(
+  showAppDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: const Text('检查周期'),

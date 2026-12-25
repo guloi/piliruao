@@ -8,6 +8,7 @@ import 'package:PiliPlus/pages/search_panel/controller.dart';
 import 'package:PiliPlus/utils/recommend_filter.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 class SearchUserController
     extends SearchPanelController<SearchUserData, SearchUserItemModel> {
@@ -38,7 +39,7 @@ class SearchUserController
   }
 
   void onShowFilterDialog(BuildContext context) {
-    showModalBottomSheet(
+    showAppModalBottomSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,

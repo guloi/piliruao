@@ -4,6 +4,7 @@ import 'package:PiliPlus/models/common/enum_with_label.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 import 'package:material_ui/material_ui.dart' as material show PopupMenuItem;
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 typedef PopupMenuItemSelected<T> = void Function(
   T value,
@@ -103,7 +104,7 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
       }
       return item;
     }).toList();
-    showMenu<T?>(
+    showAppMenu<T?>(
       context: menuContext,
       position: RelativeRect.fromLTRB(dx, thisOffset.dy + 5, dx, 0),
       items: items,

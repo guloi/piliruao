@@ -7,6 +7,7 @@ import 'package:PiliPlus/pages/member/widget/medal_widget.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 mixin LiveMedalMixin<T extends StatefulWidget>
     on State<T>, MedalSettingMixin<T> {
@@ -56,7 +57,7 @@ mixin LiveMedalMixin<T extends StatefulWidget>
 
   Future<void> showMedalDialog({bool refresh = true}) async {
     final isPortrait = MediaQuery.isPortraitOf(context);
-    showModalBottomSheet(
+    showAppModalBottomSheet(
       context: context,
       useSafeArea: true,
       clipBehavior: Clip.hardEdge,

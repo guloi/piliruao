@@ -16,6 +16,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 /// 一个「视频页」的卡片：分P 视频、PGC 一季、或合集里的单个视频。
 ///
@@ -62,7 +63,7 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
         return;
       }
       final menuContext = context;
-      showDialog(
+      showAppDialog(
         context: context,
         builder: (context) => SimpleDialog(
           clipBehavior: Clip.hardEdge,

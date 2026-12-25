@@ -10,6 +10,7 @@ import 'package:PiliPlus/utils/storage.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 
 /// 删除前的统一确认。
 ///
@@ -31,7 +32,7 @@ Future<bool> showDeleteConfirm({
     '删除后无法恢复。',
   ];
   final colorScheme = ColorScheme.of(context);
-  return showDialog<bool>(
+  return showAppDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(
