@@ -1,6 +1,7 @@
 import 'package:PiliPlus/utils/motion.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransition;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransition, CupertinoPageTransitionsBuilder;
 import 'package:get/get_navigation/src/routes/default_transitions.dart';
 import 'package:get/get_navigation/src/routes/shared_axis_transition.dart';
 import 'package:get/get_navigation/src/routes/transitions_type.dart'
@@ -133,11 +134,17 @@ class AppMotionPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 
   PageTransitionsBuilder _nativeBuilder(BuildContext context) {
-    if (Theme.of(context).platform == TargetPlatform.android &&
-        Pref.enablePredictiveBack) {
-      return const PredictiveBackPageTransitionsBuilder();
+    final platform = Theme.of(context).platform;
+    if (platform == TargetPlatform.android) {
+      return Pref.enablePredictiveBack
+          ? const PredictiveBackPageTransitionsBuilder()
+          : const ZoomPageTransitionsBuilder();
     }
-    // 旧主题只配置了 Android builder，其余平台按 Flutter 回退逻辑使用 Zoom。
+    // 与 Flutter 在缺少 builder 时的平台回退保持一致：
+    // iOS 使用 Cupertino，其余桌面/移动平台使用 Zoom。
+    if (platform == TargetPlatform.iOS) {
+      return const CupertinoPageTransitionsBuilder();
+    }
     return const ZoomPageTransitionsBuilder();
   }
 }

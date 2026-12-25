@@ -91,6 +91,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:media_kit_video/media_kit_video.dart' hide SimpleVideo;
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 part 'widgets.dart';
 
@@ -299,7 +300,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 100),
+      duration: AppMotion.duration(const Duration(milliseconds: 100)),
     );
     // 挂载前 showControls 可能已被置真（如小窗恢复路径在页面 initState 先行
     // controls = true，播放器随 videoState 延后挂载）——Rx.listen 只收变更
@@ -1991,9 +1992,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                     }
                     final (icon, text) = _speedLockToastContent;
                     return AnimatedOpacity(
-                      curve: Curves.easeInOut,
+                      curve: const MotionCurve(Curves.easeInOut),
                       opacity: hint.isNone ? 0.0 : 1.0,
-                      duration: const Duration(milliseconds: 150),
+                      duration: AppMotion.duration(const Duration(milliseconds: 150)),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -2048,9 +2049,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                       ? plPlayerController.progressPreviewSeconds.value
                       : plPlayerController.position.value;
                   Widget child = AnimatedOpacity(
-                    curve: Curves.easeInOut,
+                    curve: const MotionCurve(Curves.easeInOut),
                     opacity: opacity,
-                    duration: const Duration(milliseconds: 150),
+                    duration: AppMotion.duration(const Duration(milliseconds: 150)),
                     child: Container(
                       decoration: const BoxDecoration(
                         color: Color(0x88000000),
@@ -2125,9 +2126,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               () {
                 final volume = plPlayerController.volume.value;
                 return AnimatedOpacity(
-                  curve: Curves.easeInOut,
+                  curve: const MotionCurve(Curves.easeInOut),
                   opacity: plPlayerController.volumeIndicator.value ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 150),
+                  duration: AppMotion.duration(const Duration(milliseconds: 150)),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
@@ -2174,9 +2175,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             alignment: Alignment.center,
             child: Obx(
               () => AnimatedOpacity(
-                curve: Curves.easeInOut,
+                curve: const MotionCurve(Curves.easeInOut),
                 opacity: _brightnessIndicator.value ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 150),
+                duration: AppMotion.duration(const Duration(milliseconds: 150)),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
@@ -2301,13 +2302,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                       onPressed: () async {
                         final animController = AnimationController(
                           vsync: this,
-                          duration: const Duration(milliseconds: 255),
+                          duration: AppMotion.duration(const Duration(milliseconds: 255)),
                         );
                         final anim = animController.drive(
                           Matrix4Tween(
                             begin: _transformationController.value,
                             end: Matrix4.identity(),
-                          ).chain(CurveTween(curve: Curves.easeOut)),
+                          ).chain(CurveTween(curve: const MotionCurve(Curves.easeOut))),
                         );
                         void listener() {
                           _transformationController.value = anim.value;

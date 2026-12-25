@@ -14,6 +14,7 @@ import 'package:PiliPlus/pages/fav/pgc/widget/item.dart';
 import 'package:PiliPlus/utils/grid.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class FavPgcChildPage extends StatefulWidget {
   const FavPgcChildPage({
@@ -66,7 +67,7 @@ class _FavPgcChildPageState extends State<FavPgcChildPage>
           offset: _favPgcController.enableMultiSelect.value
               ? const Offset(0, -1)
               : Offset.zero,
-          duration: const Duration(milliseconds: 150),
+          duration: AppMotion.duration(const Duration(milliseconds: 150)),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: theme.colorScheme.onInverseSurface,
@@ -156,6 +157,7 @@ class _FavPgcChildPageState extends State<FavPgcChildPage>
               ),
             ),
           ),
+          curve: const MotionCurve(Curves.linear),
         ),
       ),
     );

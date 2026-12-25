@@ -54,7 +54,7 @@ mixin _LiveDMMixin
       scrollController.animateTo(
         scrollController.position.maxScrollExtent,
         duration: const Duration(milliseconds: 500),
-        curve: Curves.linearToEaseOut,
+        curve: const MotionCurve(Curves.linearToEaseOut),
       );
     }
   }

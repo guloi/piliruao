@@ -67,6 +67,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:material_ui/material_ui.dart' hide showBottomSheet;
 import 'package:media_kit/media_kit.dart' show NativePlayer;
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class HeaderControl extends StatefulWidget {
   const HeaderControl({
@@ -291,7 +292,17 @@ class HeaderControlState extends State<HeaderControl>
       await showGeneralDialog<void>(
         context: context,
         requestFocus: true,
-        transitionDuration: const Duration(milliseconds: 150),
+        transitionDuration: AppMotion.duration(
+          const Duration(milliseconds: 150),
+          MotionScope.overlay,
+        ),
+        transitionBuilder: (context, animation, secondaryAnimation, child) =>
+            FadeTransition(
+              opacity: CurveTween(
+                curve: const MotionCurve(Curves.linear, MotionScope.overlay),
+              ).animate(animation),
+              child: child,
+            ),
         pageBuilder: (context, animation, secondaryAnimation) => FullscreenLayoutEditor(
           initial: controller.fullscreenLayout.value,
           title: introController.videoDetail.value.title ?? '视频标题',

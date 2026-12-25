@@ -66,6 +66,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:piliplus_share/resize_image/image.dart';
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 const _kBtnSize = 34.0;
 const _kBtnIconSize = 22.0;
@@ -125,7 +126,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   AnimationController get toolbarAnimCtr =>
       _toolbarAnimCtr ??= AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 100),
+        duration: AppMotion.duration(const Duration(milliseconds: 100)),
       );
 
   late bool isPortrait;
@@ -541,13 +542,14 @@ class _LiveRoomPageState extends State<LiveRoomPage>
                 opacity: plPlayerController.enableShowLiveDanmaku.value
                     ? plPlayerController.danmakuOpacity.value
                     : 0,
-                duration: const Duration(milliseconds: 100),
+                duration: AppMotion.duration(const Duration(milliseconds: 100)),
                 child: LiveDanmaku(
                   liveRoomController: liveController,
                   plPlayerController: plPlayerController,
                   isFullScreen: isFullScreen,
                   isPipMode: isPipMode,
                 ),
+              curve: const MotionCurve(Curves.linear),
               ),
       );
     }
@@ -1231,6 +1233,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
             iconColor: Colors.white,
             icon: const Icon(Icons.more_vert, size: _kBtnIconSize),
             itemBuilder: (context) => _menuItems,
+            popUpAnimationStyle: AppMotion.menuStyle(null),
           ),
         ),
       ],
@@ -1454,7 +1457,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
                     return const SizedBox.shrink();
                   }
                   return AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 160),
+                    duration: AppMotion.duration(const Duration(milliseconds: 160)),
                     transitionBuilder: (child, animation) {
                       return ScaleTransition(
                         scale: animation,
@@ -1471,6 +1474,8 @@ class _LiveRoomPageState extends State<LiveRoomPage>
                             : colorScheme.inversePrimary,
                       ),
                     ),
+                    switchInCurve: const MotionCurve(Curves.linear),
+                    switchOutCurve: const MotionCurve(Curves.linear),
                   );
                 }),
               ),

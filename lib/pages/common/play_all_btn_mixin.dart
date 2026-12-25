@@ -3,6 +3,7 @@ import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:get/get_rx/get_rx.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 mixin PlayAllBtnMixin {
   late double dx = 0;
@@ -17,7 +18,7 @@ mixin PlayAllBtnMixin {
   Widget playAllBtn(VoidCallback onPlayAll) {
     return AnimatedSlide(
       offset: isPlayAll.value ? Offset.zero : const Offset(0.75, 0),
-      duration: const Duration(milliseconds: 120),
+      duration: AppMotion.duration(const Duration(milliseconds: 120)),
       child: GestureDetector(
         onHorizontalDragDown: (details) => dx = details.localPosition.dx,
         onHorizontalDragStart: (details) => setIsPlayAll(
@@ -35,6 +36,7 @@ mixin PlayAllBtnMixin {
           icon: const Icon(Icons.playlist_play),
         ),
       ),
+      curve: const MotionCurve(Curves.linear),
     );
   }
 }

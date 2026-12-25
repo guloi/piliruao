@@ -19,6 +19,7 @@ import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:flutter/rendering.dart'
     show ClipRectLayer, LayerHandle, RenderAnimatedSize, RenderProxyBox;
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 typedef Heights = ({double from, double to});
 
@@ -121,7 +122,7 @@ class AnimatedHeightWidget extends StatefulWidget {
   const AnimatedHeightWidget({
     super.key,
     required this.child,
-    this.curve = Curves.linear,
+    this.curve = const MotionCurve(Curves.linear),
     required this.duration,
     this.reverseDuration,
     this.clipBehavior = .hardEdge,
@@ -159,7 +160,7 @@ class AnimatedHeight extends SingleChildRenderObjectWidget {
   const AnimatedHeight({
     super.key,
     required Widget super.child,
-    this.curve = Curves.linear,
+    this.curve = const MotionCurve(Curves.linear),
     required this.duration,
     this.reverseDuration,
     required this.vsync,
@@ -207,7 +208,7 @@ class RenderAnimatedHeight extends RenderProxyBox {
     required this._vsync,
     required Duration duration,
     Duration? reverseDuration,
-    this._curve = Curves.linear,
+    this._curve = const MotionCurve(Curves.linear),
     this._clipBehavior = .hardEdge,
     required this._expand,
   }) {
@@ -215,7 +216,7 @@ class RenderAnimatedHeight extends RenderProxyBox {
         AnimationController(
           vsync: vsync,
           value: expand ? 1.0 : 0.0,
-          duration: duration,
+          duration: AppMotion.duration(duration),
           reverseDuration: reverseDuration,
         )..addListener(() {
           if (_controller.value != _lastValue) {

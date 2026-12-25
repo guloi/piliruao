@@ -14,6 +14,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart' hide Slider;
+import 'package:PiliPlus/utils/motion.dart';
 
 enum _SliderType { material, adaptive }
 
@@ -654,19 +655,19 @@ class _VerticalSliderState extends State<VerticalSlider>
   void initState() {
     super.initState();
     overlayController = AnimationController(
-      duration: kRadialReactionDuration,
+      duration: AppMotion.duration(kRadialReactionDuration),
       vsync: this,
     );
     valueIndicatorController = AnimationController(
-      duration: valueIndicatorAnimationDuration,
+      duration: AppMotion.duration(valueIndicatorAnimationDuration),
       vsync: this,
     );
     enableController = AnimationController(
-      duration: enableAnimationDuration,
+      duration: AppMotion.duration(enableAnimationDuration),
       vsync: this,
     );
     positionController = AnimationController(
-      duration: Duration.zero,
+      duration: AppMotion.duration(Duration.zero),
       vsync: this,
     );
     enableController.value = widget.onChanged != null ? 1.0 : 0.0;
@@ -1242,15 +1243,15 @@ class _RenderSlider extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
       ..gestureSettings = gestureSettings;
     _overlayAnimation = CurvedAnimation(
       parent: _state.overlayController,
-      curve: Curves.fastOutSlowIn,
+      curve: const MotionCurve(Curves.fastOutSlowIn),
     );
     _valueIndicatorAnimation = CurvedAnimation(
       parent: _state.valueIndicatorController,
-      curve: Curves.fastOutSlowIn,
+      curve: const MotionCurve(Curves.fastOutSlowIn),
     );
     _enableAnimation = CurvedAnimation(
       parent: _state.enableController,
-      curve: Curves.easeInOut,
+      curve: const MotionCurve(Curves.easeInOut),
     );
   }
   static const Duration _positionAnimationDuration = Duration(milliseconds: 75);
@@ -1332,7 +1333,7 @@ class _RenderSlider extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
           : Duration.zero;
       _state.positionController.animateTo(
         convertedValue,
-        curve: Curves.easeInOut,
+        curve: const MotionCurve(Curves.easeInOut),
       );
     } else {
       _state.positionController.value = convertedValue;
@@ -2181,7 +2182,7 @@ class _RenderValueIndicator extends RenderBox
     : _state = state {
     _valueIndicatorAnimation = CurvedAnimation(
       parent: _state.valueIndicatorController,
-      curve: Curves.fastOutSlowIn,
+      curve: const MotionCurve(Curves.fastOutSlowIn),
     );
   }
   late CurvedAnimation _valueIndicatorAnimation;

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:flutter/services.dart';
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 const String kToastTextDefault = '已到坐标~';
 const kWaitSecDefault = 5;
@@ -145,8 +146,8 @@ class _BvSwitchDialogState extends State<_BvSwitchDialog> {
             ),
             const SizedBox(height: 8),
             AnimatedSize(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeInOutCubic,
+              duration: AppMotion.duration(const Duration(milliseconds: 220)),
+              curve: const MotionCurve(Curves.easeInOutCubic),
               alignment: Alignment.topCenter,
               child: !Pref.showBvToast
                   ? const SizedBox(width: double.infinity)
@@ -170,8 +171,8 @@ class _BvSwitchDialogState extends State<_BvSwitchDialog> {
             const SizedBox(height: 8),
 
             AnimatedSize(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeInOutCubic,
+              duration: AppMotion.duration(const Duration(milliseconds: 220)),
+              curve: const MotionCurve(Curves.easeInOutCubic),
               alignment: Alignment.topCenter,
               child: Pref.jumpDirec
                   ? const SizedBox(width: double.infinity)

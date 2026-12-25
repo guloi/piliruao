@@ -12,6 +12,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vector_math/vector_math_64.dart' show Quad, Vector3;
+import 'package:PiliPlus/utils/motion.dart';
 
 class _PlayerGestureSettings extends DeviceGestureSettings {
   const _PlayerGestureSettings();
@@ -504,7 +505,7 @@ class _MouseInteractiveViewerState extends State<MouseInteractiveViewer>
               frictionSimulationX.finalX,
               frictionSimulationY.finalX,
             ),
-          ).chain(CurveTween(curve: Curves.decelerate)),
+          ).chain(CurveTween(curve: const MotionCurve(Curves.decelerate))),
         )..addListener(_handleInertiaAnimation);
         _controller
           ..duration = Duration(milliseconds: (tFinal * 1000).round())
@@ -529,7 +530,7 @@ class _MouseInteractiveViewerState extends State<MouseInteractiveViewer>
           Tween<double>(
             begin: scale,
             end: frictionSimulation.x(tFinal),
-          ).chain(CurveTween(curve: Curves.decelerate)),
+          ).chain(CurveTween(curve: const MotionCurve(Curves.decelerate))),
         )..addListener(_handleScaleAnimation);
         _scaleController
           ..duration = Duration(milliseconds: (tFinal * 1000).round())
@@ -637,7 +638,7 @@ class _MouseInteractiveViewerState extends State<MouseInteractiveViewer>
             Matrix4Tween(
               begin: _transformer.value.clone(),
               end: target,
-            ).chain(CurveTween(curve: Curves.easeOutCubic)),
+            ).chain(CurveTween(curve: const MotionCurve(Curves.easeOutCubic))),
           )
           ..addListener(_handleSnapAnimation);
     _snapController

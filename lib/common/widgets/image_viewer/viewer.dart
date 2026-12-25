@@ -35,6 +35,7 @@ import 'package:flutter/physics.dart' show FrictionSimulation;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show HardwareKeyboard;
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 ///
 /// created by dom on 2026/02/14
@@ -116,7 +117,7 @@ class _ViewerState extends State<Viewer> with SingleTickerProviderStateMixin {
   late Offset _positionFrom, _positionTo;
 
   void _listener() {
-    final t = Curves.easeOut.transform(_animationController.value);
+    final t = const MotionCurve(Curves.easeOut).transform(_animationController.value);
     _scale = t.lerp(_scaleFrom, _scaleTo);
     _position = Offset.lerp(_positionFrom, _positionTo, t)!;
     setState(() {});
@@ -152,7 +153,7 @@ class _ViewerState extends State<Viewer> with SingleTickerProviderStateMixin {
 
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 300),
+      duration: AppMotion.duration(const Duration(milliseconds: 300)),
     )..addListener(_listener);
 
     _doubleTapGestureRecognizer = widget.doubleTapGestureRecognizer;
@@ -442,7 +443,7 @@ class _ViewerState extends State<Viewer> with SingleTickerProviderStateMixin {
         //   Tween<double>(
         //     begin: scale,
         //     end: frictionSimulation.x(tFinal),
-        //   ).chain(CurveTween(curve: Curves.decelerate)),
+        //   ).chain(CurveTween(curve: const MotionCurve(Curves.decelerate))),
         // )..addListener(_handleScaleAnimation);
         // _animationController
         //   ..duration = Duration(milliseconds: (tFinal * 1000).round())

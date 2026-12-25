@@ -27,6 +27,7 @@ import 'package:flutter/rendering.dart'
         SliverGeometry;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 part 'rendering/sliver_persistent_header.dart';
 
@@ -267,7 +268,7 @@ class _SliverAppBarDelegate extends SliverAppBarDelegate {
       SliverAppVariant.small => title,
       _ => AnimatedOpacity(
         opacity: isScrolledUnder ? 1 : 0,
-        duration: const Duration(milliseconds: 500),
+        duration: AppMotion.duration(const Duration(milliseconds: 500)),
         curve: const Cubic(0.2, 0.0, 0.0, 1.0),
         child: title,
       ),

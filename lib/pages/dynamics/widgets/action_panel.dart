@@ -6,6 +6,7 @@ import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class ActionPanel extends StatelessWidget {
   const ActionPanel({
@@ -121,7 +122,7 @@ class ActionPanel extends StatelessWidget {
                 icon: likeIcon,
                 style: btnStyle,
                 label: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 400),
+                  duration: AppMotion.duration(const Duration(milliseconds: 400)),
                   transitionBuilder: (child, animation) =>
                       ScaleTransition(scale: animation, child: child),
                   child: Text(
@@ -129,6 +130,8 @@ class ActionPanel extends StatelessWidget {
                     key: ValueKey<int?>(like.count),
                     style: TextStyle(color: like.status! ? primary : outline),
                   ),
+                  switchInCurve: const MotionCurve(Curves.linear),
+                  switchOutCurve: const MotionCurve(Curves.linear),
                 ),
               );
             },

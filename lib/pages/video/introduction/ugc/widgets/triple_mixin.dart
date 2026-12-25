@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 mixin TripleMixin on GetxController, TickerProvider {
   // 是否点赞
@@ -70,12 +71,12 @@ mixin TripleMixin on GetxController, TickerProvider {
   AnimationController get tripleAnimCtr =>
       _tripleAnimCtr ??= AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 1200),
+        duration: AppMotion.duration(const Duration(milliseconds: 1200)),
         reverseDuration: const Duration(milliseconds: 400),
       );
 
   Animation<double> get tripleAnimation => _tripleAnimation ??= tripleAnimCtr
-      .drive(CurveTween(curve: Curves.easeInOut));
+      .drive(CurveTween(curve: const MotionCurve(Curves.easeInOut)));
 
   Timer? _timer;
 

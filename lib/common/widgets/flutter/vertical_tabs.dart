@@ -14,6 +14,7 @@ import 'package:flutter/rendering.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:material_ui/material_ui.dart' hide TabBar;
+import 'package:PiliPlus/utils/motion.dart';
 
 const double _kTabWidth = 51.0;
 const double _kTextAndIconTabWidth = 72.0;
@@ -1711,7 +1712,7 @@ class _VerticalTabBarState extends State<VerticalTabBar> {
     _scrollController!.animateTo(
       offset,
       duration: kTabScrollDuration,
-      curve: Curves.ease,
+      curve: const MotionCurve(Curves.ease),
     );
   }
 

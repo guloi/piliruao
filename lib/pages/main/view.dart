@@ -22,6 +22,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nativeapi/nativeapi.dart' as nativeapi;
+import 'package:PiliPlus/utils/motion.dart';
 
 class MainApp extends StatefulWidget {
   const MainApp({super.key});
@@ -227,8 +228,8 @@ class _MainAppState extends PopScopeState<MainApp>
         if (_mainController.showBottomBar case final showBottomBar?) {
           return Obx(
             () => AnimatedSlide(
-              curve: Curves.easeInOutCubicEmphasized,
-              duration: const Duration(milliseconds: 500),
+              curve: const MotionCurve(Curves.easeInOutCubicEmphasized),
+              duration: AppMotion.duration(const Duration(milliseconds: 500)),
               offset: Offset(0, showBottomBar.value ? 0 : 1),
               child: bottomNav,
             ),

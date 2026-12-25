@@ -45,6 +45,7 @@ import 'package:flutter/gestures.dart'
         PanGestureRecognizer,
         DeviceGestureSettings;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
+import 'package:PiliPlus/utils/motion.dart';
 import 'package:flutter/services.dart'
     show
         Scribe,
@@ -1798,7 +1799,7 @@ class _SelectionToolbarWrapperState extends State<_SelectionToolbarWrapper>
     super.initState();
 
     _controller = AnimationController(
-      duration: SelectionOverlay.fadeDuration,
+      duration: AppMotion.duration(SelectionOverlay.fadeDuration),
       vsync: this,
     );
 
@@ -1896,7 +1897,7 @@ class _SelectionHandleOverlayState extends State<_SelectionHandleOverlay>
     super.initState();
 
     _controller = AnimationController(
-      duration: SelectionOverlay.fadeDuration,
+      duration: AppMotion.duration(SelectionOverlay.fadeDuration),
       vsync: this,
     );
 

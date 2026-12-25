@@ -50,6 +50,7 @@ import 'package:material_ui/material_ui.dart' hide Image, LoadingIndicator;
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 ///
 /// created by dom on 2026/02/14
@@ -166,9 +167,9 @@ class _GalleryViewerState extends State<GalleryViewer>
     });
 
     _animateController = AnimationController(
-      duration: const Duration(
+      duration: AppMotion.duration(const Duration(
         milliseconds: 750,
-      ), // reverse only if value <= 0.2
+      )), // reverse only if value <= 0.2
       vsync: this,
     );
 
@@ -414,7 +415,7 @@ class _GalleryViewerState extends State<GalleryViewer>
             _pageController.animateToPage(
               nextPage,
               duration: const Duration(milliseconds: 200),
-              curve: Curves.ease,
+              curve: const MotionCurve(Curves.ease),
             );
           }
         };

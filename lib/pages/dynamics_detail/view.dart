@@ -46,6 +46,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class DynamicDetailPage extends StatefulWidget {
   const DynamicDetailPage({super.key});
@@ -283,7 +284,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
           final showTitle = controller.showTitle.value;
           return AnimatedOpacity(
             opacity: showTitle ? 1 : 0,
-            duration: const Duration(milliseconds: 300),
+            duration: AppMotion.duration(const Duration(milliseconds: 300)),
             child: IgnorePointer(
               ignoring: !showTitle,
               child: AuthorPanel(
@@ -294,6 +295,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                 onSetReplySubject: controller.onSetReplySubject,
               ),
             ),
+            curve: const MotionCurve(Curves.linear),
           );
         },
       ),

@@ -6,6 +6,7 @@ import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 const double _kMaxLabelTextScaleFactor = 1.3;
 
@@ -449,7 +450,7 @@ class NavigationIndicator extends StatelessWidget {
   static final _anim = Tween<double>(
     begin: .5,
     end: 1.0,
-  ).chain(CurveTween(curve: Curves.easeInOutCubicEmphasized));
+  ).chain(CurveTween(curve: const MotionCurve(Curves.easeInOutCubicEmphasized)));
 
   @override
   Widget build(BuildContext context) {
@@ -551,8 +552,8 @@ class _DestinationLayoutAnimationBuilder extends StatelessWidget {
       case NavigationDestinationLabelBehavior.onlyShowSelected:
         return _CurvedAnimationBuilder(
           animation: info.selectedAnimation,
-          curve: Curves.easeInOutCubicEmphasized,
-          reverseCurve: Curves.easeInOutCubicEmphasized.flipped,
+          curve: const MotionCurve(Curves.easeInOutCubicEmphasized),
+          reverseCurve: const MotionCurve(Curves.easeInOutCubicEmphasized).flipped,
           builder: builder,
         );
     }

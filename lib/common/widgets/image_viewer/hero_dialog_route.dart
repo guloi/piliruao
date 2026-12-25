@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 /// https://github.com/qq326646683/interactiveviewer_gallery
 
@@ -39,7 +40,7 @@ class HeroDialogRoute<T> extends PageRoute<T> {
     Widget child,
   ) {
     return FadeTransition(
-      opacity: animation.drive(CurveTween(curve: Curves.easeOut)),
+      opacity: animation.drive(CurveTween(curve: const MotionCurve(Curves.easeOut))),
       child: child,
     );
   }

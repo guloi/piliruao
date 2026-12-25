@@ -24,6 +24,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class AiChatPage extends CommonSlidePage {
   const AiChatPage({super.key, required this.heroTag});
@@ -143,7 +144,7 @@ class _AiChatPageState extends State<AiChatPage>
           _ribbonScrollCtl.animateTo(
             maxExtent,
             duration: const Duration(milliseconds: 240),
-            curve: Curves.easeOutCubic,
+            curve: const MotionCurve(Curves.easeOutCubic),
           );
         }
       }
@@ -271,7 +272,7 @@ class _AiChatPageState extends State<AiChatPage>
     _scrollCtl.animateTo(
       _scrollCtl.position.maxScrollExtent,
       duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
+      curve: const MotionCurve(Curves.easeOut),
     );
   }
 
@@ -320,7 +321,7 @@ class _AiChatPageState extends State<AiChatPage>
         _scrollCtl.animateTo(
           _scrollCtl.position.maxScrollExtent,
           duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
+          curve: const MotionCurve(Curves.easeOut),
         );
       }
     });
@@ -429,8 +430,8 @@ class _AiChatPageState extends State<AiChatPage>
                 ),
                 Divider(height: 1, color: colorScheme.outlineVariant),
                 AnimatedSize(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutCubic,
+                  duration: AppMotion.duration(const Duration(milliseconds: 220)),
+                  curve: const MotionCurve(Curves.easeOutCubic),
                   alignment: Alignment.topCenter,
                   child: Obx(() {
                     if (!chatCtl.subtitleWarning.value) {
@@ -576,7 +577,14 @@ class _AiChatPageState extends State<AiChatPage>
         final menuWidth = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : 220.0;
-        return StaticPopupMenuButton<int>(
+        // Ink 会画在最近的 Material 上且不受中间的 ClipRect 裁剪；若直接画在
+        // 面板 Material 上，顶栏收起时背景会滑到标题栏上。这里单独包一层
+        // Material，让 Ink/波纹随 SizeTransition 一起被裁剪。
+        return Material(
+          type: MaterialType.transparency,
+          shape: const RoundedRectangleBorder(borderRadius: radius),
+          clipBehavior: Clip.antiAlias,
+          child: StaticPopupMenuButton<int>(
           initialValue: selectedIndex,
           borderRadius: radius,
           constraints: BoxConstraints(
@@ -644,6 +652,7 @@ class _AiChatPageState extends State<AiChatPage>
                 ),
               ],
             ),
+          ),
           ),
         );
       },
@@ -771,12 +780,12 @@ class _AiChatPageState extends State<AiChatPage>
             ignoring: !visible,
             child: AnimatedOpacity(
               opacity: visible ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOut,
+              duration: AppMotion.duration(const Duration(milliseconds: 180)),
+              curve: const MotionCurve(Curves.easeOut),
               child: AnimatedScale(
                 scale: visible ? 1.0 : 0.9,
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutBack,
+                duration: AppMotion.duration(const Duration(milliseconds: 220)),
+                curve: const MotionCurve(Curves.easeOutBack),
                 child: Material(
                   color: curUnloaded
                       ? colorScheme.primaryContainer
@@ -911,8 +920,8 @@ class _AiChatPageState extends State<AiChatPage>
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOutCubic,
+                  duration: AppMotion.duration(const Duration(milliseconds: 200)),
+                  curve: const MotionCurve(Curves.easeOutCubic),
                   height: 28,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
@@ -1514,7 +1523,7 @@ class _LoadedPartChip extends StatelessWidget {
       key: ValueKey('part_pop_${item.cid}'),
       tween: Tween(begin: 0.78, end: 1.0),
       duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOutBack,
+      curve: const MotionCurve(Curves.easeOutBack),
       builder: (context, value, child) => Transform.scale(
         scale: value,
         child: Opacity(opacity: value.clamp(0.0, 1.0), child: child),
@@ -2108,8 +2117,8 @@ class _ReasoningBlockState extends State<_ReasoningBlock> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return AnimatedSize(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
+      duration: AppMotion.duration(const Duration(milliseconds: 200)),
+      curve: const MotionCurve(Curves.easeOut),
       alignment: Alignment.topLeft,
       child: widget.msg.isReasoningExpanded
           ? _buildCard(theme, colorScheme)

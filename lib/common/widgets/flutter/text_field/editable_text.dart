@@ -33,6 +33,7 @@ import 'package:flutter/rendering.dart'
     hide RenderEditable, VerticalCaretMovementRun;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart';
+import 'package:PiliPlus/utils/motion.dart';
 import 'package:material_ui/material_ui.dart'
     hide
         EditableText,
@@ -3831,7 +3832,7 @@ class EditableTextState extends State<EditableText>
           _floatingCursorResetController!.animateTo(
             1.0,
             duration: _floatingCursorResetTime,
-            curve: Curves.decelerate,
+            curve: const MotionCurve(Curves.decelerate),
           );
         }
     }
@@ -4590,7 +4591,7 @@ class EditableTextState extends State<EditableText>
 
   // Animation configuration for scrolling the caret back on screen.
   static const Duration _caretAnimationDuration = Duration(milliseconds: 100);
-  static const Curve _caretAnimationCurve = Curves.fastOutSlowIn;
+  static const Curve _caretAnimationCurve = const MotionCurve(Curves.fastOutSlowIn);
 
   bool _showCaretOnScreenScheduled = false;
 

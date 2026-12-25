@@ -20,6 +20,7 @@ import 'package:flutter/gestures.dart'
     show PointerEnterEvent, PointerExitEvent, PointerScrollEvent;
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class VideoStackManager {
   static int _videoPageCount = 0;
@@ -642,13 +643,13 @@ class _PipWidgetState extends State<PipWidget>
   // 收起/归位的 Rect 插值进度
   late final AnimationController _phaseCtr = AnimationController(
     vsync: this,
-    duration: PipTransitionCoordinator.animDuration,
+    duration: AppMotion.duration(PipTransitionCoordinator.animDuration),
   )..addStatusListener(_onPhaseAnimStatus);
 
   // X 关闭的缩小淡出
   late final AnimationController _closeCtr = AnimationController(
     vsync: this,
-    duration: PipTransitionCoordinator.closeFadeDuration,
+    duration: AppMotion.duration(PipTransitionCoordinator.closeFadeDuration),
   );
 
   Size? _lastScreenSize;
@@ -1010,8 +1011,8 @@ class _PipWidgetState extends State<PipWidget>
               : const Duration(milliseconds: 250);
 
           return AnimatedPositioned(
-            duration: layoutAnimDuration,
-            curve: Curves.easeOutCubic,
+            duration: AppMotion.duration(layoutAnimDuration),
+            curve: const MotionCurve(Curves.easeOutCubic),
             left: rect.left,
             top: rect.top,
             child: IgnorePointer(
@@ -1054,13 +1055,13 @@ class _PipWidgetState extends State<PipWidget>
                           Tween(
                             begin: 1.0,
                             end: 0.85,
-                          ).chain(CurveTween(curve: Curves.easeOut)),
+                          ).chain(CurveTween(curve: const MotionCurve(Curves.easeOut))),
                         ),
                         child: AnimatedContainer(
                           // 过渡中矩形逐帧由协调器插值给出;捏合/滚轮与窗口尺寸
                           // 变化帧时长归零,仅双击档位切换保留 250ms 尺寸过渡
                           duration: layoutAnimDuration,
-                          curve: Curves.easeOutCubic,
+                          curve: const MotionCurve(Curves.easeOutCubic),
                           width: rect.width,
                           height: rect.height,
                           decoration: BoxDecoration(

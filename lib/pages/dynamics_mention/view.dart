@@ -17,6 +17,7 @@ import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class DynMentionPanel extends StatefulWidget {
   const DynMentionPanel({
@@ -204,7 +205,7 @@ class _DynMentionPanelState
                     offset: _controller.showBtn.value
                         ? .zero
                         : const Offset(0, 3),
-                    duration: const Duration(milliseconds: 120),
+                    duration: AppMotion.duration(const Duration(milliseconds: 120)),
                     child: FloatingActionButton(
                       onPressed: () {
                         if (_controller.mentionList.isNullOrEmpty) {
@@ -216,6 +217,7 @@ class _DynMentionPanelState
                       },
                       child: const Icon(Icons.check),
                     ),
+                    curve: const MotionCurve(Curves.linear),
                   ),
                 ),
               );

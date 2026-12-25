@@ -14,6 +14,7 @@ import 'package:PiliPlus/utils/utils.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class EpisodePanel extends StatefulWidget {
   const EpisodePanel({
@@ -91,7 +92,7 @@ class _EpisodePanelState extends State<EpisodePanel> {
       position.animateTo(
         scrollOffset,
         duration: const Duration(milliseconds: 500),
-        curve: Curves.easeInOut,
+        curve: const MotionCurve(Curves.easeInOut),
       );
     } else {
       position.jumpTo(scrollOffset);

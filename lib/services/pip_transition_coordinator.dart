@@ -5,6 +5,7 @@ import 'package:flutter/animation.dart' show Curve, Curves;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' show Offset, Rect, Size;
 import 'package:flutter/scheduler.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 /// 应用内小窗生命周期相位。
 /// hidden: 无小窗;entering: 收起动画中;active: 活跃(可拖动/可交互);
@@ -99,7 +100,7 @@ class PipTransitionCoordinator extends ChangeNotifier {
   /// X 关闭的缩小淡出时长
   static const Duration closeFadeDuration = Duration(milliseconds: 180);
 
-  static const Curve animCurve = Curves.easeOutCubic;
+  static const Curve animCurve = const MotionCurve(Curves.easeOutCubic);
 
   /// 归位后页面迟迟未上报(路由被拦截/页面构建异常)的兜底时限
   static const Duration _restoreAttachTimeout = Duration(seconds: 2);

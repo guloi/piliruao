@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class PlayOrPauseButton extends StatefulWidget {
   final PlPlayerController plPlayerController;
@@ -29,7 +30,7 @@ class PlayOrPauseButtonState extends State<PlayOrPauseButton>
     controller = AnimationController(
       vsync: this,
       value: player.state.playing ? 1 : 0,
-      duration: const Duration(milliseconds: 200),
+      duration: AppMotion.duration(const Duration(milliseconds: 200)),
     );
     subscription = player.stream.playing.listen((playing) {
       if (playing) {

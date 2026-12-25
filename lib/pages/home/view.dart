@@ -13,6 +13,7 @@ import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, this.preview = false});
@@ -132,16 +133,17 @@ class _HomePageState extends CommonPageState<HomePage>
           final showSearchBar = showTopBar.value;
           return AnimatedOpacity(
             opacity: showSearchBar ? 1 : 0,
-            duration: const Duration(milliseconds: 300),
+            duration: AppMotion.duration(const Duration(milliseconds: 300)),
             child: ClipRect(
               child: AnimatedAlign(
                 alignment: Alignment.bottomCenter,
-                curve: Curves.easeInOutCubicEmphasized,
-                duration: const Duration(milliseconds: 500),
+                curve: const MotionCurve(Curves.easeInOutCubicEmphasized),
+                duration: AppMotion.duration(const Duration(milliseconds: 500)),
                 heightFactor: showSearchBar ? 1 : 0,
                 child: bar,
               ),
             ),
+            curve: const MotionCurve(Curves.linear),
           );
         });
       }

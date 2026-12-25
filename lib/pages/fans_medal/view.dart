@@ -14,6 +14,7 @@ import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 const _kMedalAlign = Alignment(-0.7, 0);
 const _kBtnBorderRadius = BorderRadius.all(.circular(4));
@@ -364,6 +365,7 @@ class _FansMedalPageState extends State<FansMedalPage> with MedalSettingMixin {
           },
         ),
       ),
+      snackBarAnimationStyle: AppMotion.snackBarStyle(null),
     );
     ctr.completer.future.whenComplete(() {
       if (cancelled) return;

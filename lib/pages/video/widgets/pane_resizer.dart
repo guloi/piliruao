@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:PiliPlus/pages/video/models/pane_geometry.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class VideoPaneResizer extends StatefulWidget {
   const VideoPaneResizer({
@@ -311,10 +312,10 @@ class VideoPaneResizerState extends State<VideoPaneResizer> {
                       bottom: 0,
                       child: AnimatedContainer(
                         key: const ValueKey('video-pane-line'),
-                        duration: _pressed || _dragging
+                        duration: AppMotion.duration(_pressed || _dragging
                             ? Duration.zero
-                            : const Duration(milliseconds: 100),
-                        curve: Curves.easeOut,
+                            : const Duration(milliseconds: 100)),
+                        curve: const MotionCurve(Curves.easeOut),
                         width: highlighted ? 2 : 1,
                         color: highlighted
                             ? colorScheme.primary
@@ -356,10 +357,10 @@ class VideoPaneResizerState extends State<VideoPaneResizer> {
                   child: Center(
                     child: AnimatedContainer(
                       key: const ValueKey('video-pane-handle'),
-                      duration: const Duration(milliseconds: 220),
+                      duration: AppMotion.duration(const Duration(milliseconds: 220)),
                       curve: mobileHandleActive
-                          ? Curves.easeOutBack
-                          : Curves.easeOutCubic,
+                          ? const MotionCurve(Curves.easeOutBack)
+                          : const MotionCurve(Curves.easeOutCubic),
                       width: mobileHandleActive ? 5 : 3,
                       height: mobileHandleActive ? 44 : 28,
                       decoration: BoxDecoration(

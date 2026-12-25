@@ -17,6 +17,7 @@ import 'package:PiliPlus/utils/scroll_offset_helper.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 const double _itemExtent = 140;
 
@@ -110,7 +111,7 @@ class _SectionPanelState extends State<SectionPanel> {
       position.animateTo(
         scrollOffset,
         duration: const Duration(milliseconds: 500),
-        curve: Curves.easeInOut,
+        curve: const MotionCurve(Curves.easeInOut),
       );
     } else {
       position.jumpTo(scrollOffset);
@@ -154,7 +155,7 @@ class _SectionPanelState extends State<SectionPanel> {
       index: () => _sectionIndex,
       scrollController: _sectionScrollController,
       duration: (_) => const Duration(milliseconds: 500),
-      curve: (_) => Curves.easeInOut,
+      curve: (_) => const MotionCurve(Curves.easeInOut),
     );
   }
 

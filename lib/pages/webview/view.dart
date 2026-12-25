@@ -25,6 +25,7 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_all_linux/webview_all_linux.dart';
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 import 'package:webview_platform_interface/webview_platform_interface.dart'
     hide WebResourceResponse;
 
@@ -544,7 +545,8 @@ document.styleSheets[0].insertRule('#app__display-area > div.control-panel {disp
                           onPressed: () => PageUtils.launchURL(url),
                         ),
                       );
-                      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                      ScaffoldMessenger.of(context).showSnackBar(snackBar,
+                        snackBarAnimationStyle: AppMotion.snackBarStyle(null),);
                     }
                     _progress.value = 1;
                     return .CANCEL;

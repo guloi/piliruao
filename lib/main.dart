@@ -52,6 +52,7 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
 import 'package:window_manager/window_manager.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 WebViewEnvironment? webViewEnvironment;
 
@@ -145,6 +146,7 @@ void main() async {
   RequestUtils.syncHistoryStatus();
 
   SmartDialog.config.toast = SmartConfigToast(displayType: .onlyRefresh);
+  AppMotion.applySmartDialogConfig();
 
   // ESC 全平台注册：平板/手机外接键盘也可用（PageRoute 默认不消费 escape）
   FocusManager.instance.addEarlyKeyEventHandler(onAppKeyEvent);

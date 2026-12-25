@@ -8,6 +8,7 @@ import 'package:PiliPlus/common/widgets/flutter/text_field/editable_text.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     hide EditableText, EditableTextState;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
+import 'package:PiliPlus/utils/motion.dart';
 import 'package:flutter/services.dart'
     show SelectionChangedCause, SuggestionSpan;
 import 'package:material_ui/material_ui.dart'
@@ -242,6 +243,7 @@ class SpellCheckSuggestionsToolbar extends StatelessWidget {
             height: spellCheckSuggestionsToolbarHeight,
             children: <Widget>[..._buildToolbarButtons(context)],
           ),
+          curve: const MotionCurve(Curves.linear),
         ),
       ),
     );

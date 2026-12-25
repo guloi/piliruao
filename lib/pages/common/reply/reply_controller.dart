@@ -18,6 +18,7 @@ import 'package:fixnum/fixnum.dart' show Int64;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 mixin MainReplyLocateMixin on ReplyLocateMixin<MainListReply> {
   final Map args = Get.arguments ?? const {};
@@ -65,7 +66,7 @@ mixin ReplyLocateMixin<T>
   bool get hasAnimController => _animController != null;
   AnimationController get colorAnimController =>
       _animController ??= AnimationController(
-        duration: const Duration(milliseconds: 1000),
+        duration: AppMotion.duration(const Duration(milliseconds: 1000)),
         vsync: this,
       );
 

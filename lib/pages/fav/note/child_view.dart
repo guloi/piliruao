@@ -12,6 +12,7 @@ import 'package:PiliPlus/pages/fav/pgc/pgc_layout.dart';
 import 'package:PiliPlus/utils/grid.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class FavNoteChildPage extends StatefulWidget {
   const FavNoteChildPage({super.key, required this.isPublish});
@@ -59,7 +60,7 @@ class _FavNoteChildPageState extends State<FavNoteChildPage>
           offset: _favNoteController.enableMultiSelect.value
               ? const Offset(0, -1)
               : Offset.zero,
-          duration: const Duration(milliseconds: 150),
+          duration: AppMotion.duration(const Duration(milliseconds: 150)),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: theme.colorScheme.onInverseSurface,
@@ -130,6 +131,7 @@ class _FavNoteChildPageState extends State<FavNoteChildPage>
               ),
             ),
           ),
+          curve: const MotionCurve(Curves.linear),
         ),
       ),
     );

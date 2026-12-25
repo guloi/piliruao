@@ -19,6 +19,7 @@ import 'package:catcher_2/catcher_2.dart';
 import 'package:catcher_2/utils/log_printer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 const _snackBarDisplayDuration = Duration(seconds: 1);
 
@@ -87,6 +88,7 @@ class _LogsPageState extends State<LogsPage> {
           content: Text('复制成功'),
           duration: _snackBarDisplayDuration,
         ),
+        snackBarAnimationStyle: AppMotion.snackBarStyle(null),
       );
     }
   }
@@ -99,6 +101,7 @@ class _LogsPageState extends State<LogsPage> {
             content: Text('已清空'),
             duration: _snackBarDisplayDuration,
           ),
+          snackBarAnimationStyle: AppMotion.snackBarStyle(null),
         );
         logsContent.clear();
         setState(() {});
@@ -137,6 +140,7 @@ class _LogsPageState extends State<LogsPage> {
                       content: Text('已${enableLog ? '开启' : '关闭'}，重启生效'),
                       duration: _snackBarDisplayDuration,
                     ),
+                    snackBarAnimationStyle: AppMotion.snackBarStyle(null),
                   );
                 },
                 child: Text('${enableLog ? '关闭' : '开启'}日志'),
@@ -275,6 +279,7 @@ class _InfoCard extends StatelessWidget {
                   content: Text('已将相关信息复制至剪贴板'),
                   duration: _snackBarDisplayDuration,
                 ),
+                snackBarAnimationStyle: AppMotion.snackBarStyle(null),
               );
             },
             icon: const Icon(Icons.copy_outlined, size: 16),
@@ -352,6 +357,7 @@ class _ReportCard extends StatelessWidget {
                   content: Text('已将 $dateTime 复制至剪贴板'),
                   duration: _snackBarDisplayDuration,
                 ),
+                snackBarAnimationStyle: AppMotion.snackBarStyle(null),
               );
             },
             icon: const Icon(Icons.copy_outlined, size: 16),

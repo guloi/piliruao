@@ -6,6 +6,7 @@ import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class AnimationSettingPage extends StatefulWidget {
   const AnimationSettingPage({super.key});
@@ -25,7 +26,7 @@ class _AnimationSettingPageState extends State<AnimationSettingPage>
     _scale = Pref.motionDurationScale;
     _previewController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 2),
+      duration: AppMotion.duration(const Duration(seconds: 2)),
     )..repeat(reverse: true);
   }
 
@@ -37,6 +38,7 @@ class _AnimationSettingPageState extends State<AnimationSettingPage>
 
   Future<void> _setBool(String key, bool value) async {
     await GStorage.setting.put(key, value);
+    AppMotion.applySmartDialogConfig();
     if (mounted) setState(() {});
   }
 
@@ -53,6 +55,7 @@ class _AnimationSettingPageState extends State<AnimationSettingPage>
     );
     if (result == null) return;
     await GStorage.setting.put(SettingBoxKey.motionCurveType, result.index);
+    AppMotion.applySmartDialogConfig();
     if (mounted) setState(() {});
   }
 
@@ -65,6 +68,7 @@ class _AnimationSettingPageState extends State<AnimationSettingPage>
       SettingBoxKey.motionOverlay,
       SettingBoxKey.motionWidget,
     });
+    AppMotion.applySmartDialogConfig();
     if (!mounted) return;
     setState(() => _scale = Pref.motionDurationScale);
   }
@@ -152,6 +156,7 @@ class _AnimationSettingPageState extends State<AnimationSettingPage>
                       SettingBoxKey.motionDurationScale,
                       value,
                     );
+                    AppMotion.applySmartDialogConfig();
                     if (mounted) setState(() => _scale = value);
                   }
                 : null,

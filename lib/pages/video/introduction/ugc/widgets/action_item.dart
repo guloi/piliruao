@@ -2,6 +2,7 @@ import 'package:PiliPlus/pages/video/introduction/ugc/widgets/triple_widget.dart
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class ActionItem extends StatelessWidget {
   const ActionItem({
@@ -96,10 +97,12 @@ class ActionItem extends StatelessWidget {
     );
     if (hasText) {
       return AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
+        duration: AppMotion.duration(const Duration(milliseconds: 300)),
         transitionBuilder: (child, animation) =>
             ScaleTransition(scale: animation, child: child),
         child: child,
+        switchInCurve: const MotionCurve(Curves.linear),
+        switchOutCurve: const MotionCurve(Curves.linear),
       );
     }
     return child;

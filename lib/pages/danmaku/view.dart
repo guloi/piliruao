@@ -12,6 +12,7 @@ import 'package:canvas_danmaku/canvas_danmaku.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 /// 传入播放器控制器，监听播放进度，加载对应弹幕
 class PlDanmaku extends StatefulWidget {
@@ -249,7 +250,7 @@ class _PlDanmakuState extends State<PlDanmaku> {
         opacity: playerController.enableShowDanmaku.value
             ? playerController.danmakuOpacity.value
             : 0,
-        duration: const Duration(milliseconds: 100),
+        duration: AppMotion.duration(const Duration(milliseconds: 100)),
         // 用弹幕层自身的布局约束，而不是页面 State 缓存的 size。
         // 首次进入全屏时页面可能还是竖屏尺寸，后续方向变化也不一定会
         // 重建外层 Obx；旧尺寸会让新弹幕从旧画布右边缘（屏幕中间）生成。
@@ -281,6 +282,7 @@ class _PlDanmakuState extends State<PlDanmaku> {
             );
           },
         ),
+        curve: const MotionCurve(Curves.linear),
       ),
     );
   }

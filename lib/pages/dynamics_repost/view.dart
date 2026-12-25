@@ -20,6 +20,7 @@ import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide TextField;
+import 'package:PiliPlus/utils/motion.dart';
 
 class RepostPanel extends CommonRichTextPubPage {
   const RepostPanel({
@@ -134,7 +135,7 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel>
     return AnimatedHeight(
       vsync: this,
       expand: _expanded,
-      curve: Curves.ease,
+      curve: const MotionCurve(Curves.ease),
       duration: _durtion,
       child: _expanded
           ? DynDraggableScrollableSheet(

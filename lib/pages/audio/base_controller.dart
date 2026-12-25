@@ -22,6 +22,7 @@ import 'package:flutter/widgets.dart'
     show AnimationController, TickerProvider, BuildContext;
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 mixin BaseAudioController<T>
     on
@@ -80,7 +81,7 @@ mixin BaseAudioController<T>
 
     animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 200),
+      duration: AppMotion.duration(const Duration(milliseconds: 200)),
     );
 
     if (shutdownTimerService.isActive) {
@@ -251,7 +252,7 @@ mixin BaseAudioController<T>
     this.videoDetailController = videoDetailController;
     animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 200),
+      duration: AppMotion.duration(const Duration(milliseconds: 200)),
     );
     _bindPlayerStreams();
   }

@@ -349,7 +349,7 @@ class CustomPopupMenuItemState<T> extends State<CustomPopupMenuItem<T>> {
             splashColor: stateLayerColor.withValues(alpha: 0.1),
             child: AnimatedDefaultTextStyle(
               style: style,
-              duration: kThemeChangeDuration,
+              duration: AppMotion.duration(kThemeChangeDuration),
               child: IconTheme.merge(
                 data: IconThemeData(
                   size: 20,
@@ -368,6 +368,7 @@ class CustomPopupMenuItemState<T> extends State<CustomPopupMenuItem<T>> {
                   ),
                 ),
               ),
+              curve: const MotionCurve(Curves.linear),
             ),
           ),
         ),

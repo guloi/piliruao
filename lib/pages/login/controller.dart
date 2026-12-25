@@ -25,6 +25,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class LoginPageController extends GetxController
     with GetSingleTickerProviderStateMixin {
@@ -896,9 +897,9 @@ class LoginPageController extends GetxController
           actionsPadding: const .only(left: 16, right: 16, bottom: 10),
           content: SingleChildScrollView(
             child: AnimatedSize(
-              curve: Curves.easeIn,
+              curve: const MotionCurve(Curves.easeIn),
               alignment: .topCenter,
-              duration: const Duration(milliseconds: 200),
+              duration: AppMotion.duration(const Duration(milliseconds: 200)),
               child: quickSelect
                   ? Builder(
                       builder: (context) => RadioGroup<Account>(

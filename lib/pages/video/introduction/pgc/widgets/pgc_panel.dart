@@ -16,6 +16,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class PgcPanel extends StatefulWidget {
   const PgcPanel({
@@ -87,7 +88,7 @@ class _PgcPanelState extends State<PgcPanel> {
       listViewScrollCtr.animateTo(
         currentIndex * 150.0,
         duration: const Duration(milliseconds: 500),
-        curve: Curves.easeInOut,
+        curve: const MotionCurve(Curves.easeInOut),
       );
     });
   }

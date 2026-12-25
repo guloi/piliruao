@@ -104,6 +104,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart' hide Subtitle;
 import 'package:path/path.dart' as path;
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 typedef SubtitleData = ({bool isData, String id});
 
@@ -243,7 +244,7 @@ class VideoDetailController extends GetxController
   AnimationController get toolbarAnimCtr =>
       _toolbarAnimCtr ??= AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 100),
+        duration: AppMotion.duration(const Duration(milliseconds: 100)),
       );
 
   Box setting = GStorage.setting;

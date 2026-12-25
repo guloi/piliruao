@@ -16,6 +16,7 @@ import 'package:PiliPlus/pages/search/widgets/search_text.dart';
 import 'package:PiliPlus/utils/grid.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class PgcIndexPage extends StatefulWidget {
   const PgcIndexPage({super.key, this.indexType});
@@ -82,7 +83,7 @@ class _PgcIndexPageState extends State<PgcIndexPage>
                   child: count > 5
                       ? Obx(
                           () => AnimatedHeightWidget(
-                            curve: Curves.easeInOut,
+                            curve: const MotionCurve(Curves.easeInOut),
                             expand: _ctr.isExpand.value,
                             duration: const Duration(milliseconds: 200),
                             child: _buildSortsWidget(count, response),

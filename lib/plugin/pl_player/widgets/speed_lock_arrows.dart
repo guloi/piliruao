@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 /// 双层箭头流光动画（长按倍速锁定引导）：
 /// 两个 chevron 紧凑叠放，明暗以半周期相位差循环，
@@ -26,7 +27,7 @@ class _SpeedLockArrowsState extends State<SpeedLockArrows>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 700),
+    duration: AppMotion.duration(const Duration(milliseconds: 700)),
   )..repeat();
 
   @override

@@ -6,6 +6,7 @@ import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/scroll_offset_helper.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class PagePanel extends StatefulWidget {
   const PagePanel({
@@ -94,7 +95,7 @@ class _PagePanelState extends State<PagePanel> {
       position.animateTo(
         scrollOffset,
         duration: const Duration(milliseconds: 500),
-        curve: Curves.easeInOut,
+        curve: const MotionCurve(Curves.easeInOut),
       );
     } else {
       position.jumpTo(scrollOffset);

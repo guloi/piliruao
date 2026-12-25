@@ -9,6 +9,7 @@ import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 typedef ReasonCheck = bool Function(int? reasonType);
 
@@ -78,7 +79,7 @@ Future<void> autoWrapReportDialog(
           Flexible(
             child: SingleChildScrollView(
               child: AnimatedSize(
-                duration: const Duration(milliseconds: 200),
+                duration: AppMotion.duration(const Duration(milliseconds: 200)),
                 child: Builder(
                   builder: (context) => Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -129,6 +130,7 @@ Future<void> autoWrapReportDialog(
                     ],
                   ),
                 ),
+                curve: const MotionCurve(Curves.linear),
               ),
             ),
           ),

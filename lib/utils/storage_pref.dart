@@ -1396,36 +1396,64 @@ abstract final class Pref {
         defaultValue: Transition.native.index,
       )];
 
-  static bool get enableMotionEffects =>
-      _setting.get(SettingBoxKey.motionEnabled, defaultValue: true);
+  static bool get enableMotionEffects {
+    try {
+      return _setting.get(SettingBoxKey.motionEnabled, defaultValue: true);
+    } catch (_) {
+      return true;
+    }
+  }
 
   static MotionCurveType get motionCurveType {
-    final index = _setting.get(
-      SettingBoxKey.motionCurveType,
-      defaultValue: MotionCurveType.standard.index,
-    );
-    return index is int && index >= 0 && index < MotionCurveType.values.length
-        ? MotionCurveType.values[index]
-        : MotionCurveType.standard;
+    try {
+      final index = _setting.get(
+        SettingBoxKey.motionCurveType,
+        defaultValue: MotionCurveType.standard.index,
+      );
+      return index is int && index >= 0 && index < MotionCurveType.values.length
+          ? MotionCurveType.values[index]
+          : MotionCurveType.standard;
+    } catch (_) {
+      return MotionCurveType.standard;
+    }
   }
 
   static double get motionDurationScale {
-    final value = _setting.get(
-      SettingBoxKey.motionDurationScale,
-      defaultValue: 1.0,
-    );
-    if (value is! num || !value.isFinite) return 1.0;
-    return value.clamp(0.5, 2.0).toDouble();
+    try {
+      final value = _setting.get(
+        SettingBoxKey.motionDurationScale,
+        defaultValue: 1.0,
+      );
+      if (value is! num || !value.isFinite) return 1.0;
+      return value.clamp(0.5, 2.0).toDouble();
+    } catch (_) {
+      return 1.0;
+    }
   }
 
-  static bool get motionPageTransition =>
-      _setting.get(SettingBoxKey.motionPageTransition, defaultValue: true);
+  static bool get motionPageTransition {
+    try {
+      return _setting.get(SettingBoxKey.motionPageTransition, defaultValue: true);
+    } catch (_) {
+      return true;
+    }
+  }
 
-  static bool get motionOverlay =>
-      _setting.get(SettingBoxKey.motionOverlay, defaultValue: true);
+  static bool get motionOverlay {
+    try {
+      return _setting.get(SettingBoxKey.motionOverlay, defaultValue: true);
+    } catch (_) {
+      return true;
+    }
+  }
 
-  static bool get motionWidget =>
-      _setting.get(SettingBoxKey.motionWidget, defaultValue: true);
+  static bool get motionWidget {
+    try {
+      return _setting.get(SettingBoxKey.motionWidget, defaultValue: true);
+    } catch (_) {
+      return true;
+    }
+  }
 
   static bool get enableQuickDouble =>
       _setting.get(SettingBoxKey.enableQuickDouble, defaultValue: true);

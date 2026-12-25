@@ -3,6 +3,7 @@ import 'dart:async' show StreamSubscription;
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart' show RxBool;
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 // ignore: camel_case_types
 class RefreshIndicator_ extends StatefulWidget {
@@ -43,7 +44,7 @@ class _RefreshIndicatorState extends State<RefreshIndicator_>
     super.initState();
     _scaleController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 200),
+      duration: AppMotion.duration(const Duration(milliseconds: 200)),
     );
     _listener = widget.isRefreshing.listen(_onRefreshChanged);
   }

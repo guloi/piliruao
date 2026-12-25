@@ -1,4 +1,3 @@
-import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
 part of 'package:PiliPlus/pages/dynamics/widgets/content_panel.dart';
 
 Widget dynTextMenuBuilder(

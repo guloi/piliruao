@@ -22,6 +22,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
+import 'package:PiliPlus/utils/motion.dart';
 
 // Examples can assume:
 // int _act = 1;
@@ -873,8 +874,9 @@ class ListTile extends StatelessWidget {
     if (leading != null) {
       leadingIcon = AnimatedDefaultTextStyle(
         style: leadingAndTrailingStyle!,
-        duration: kThemeChangeDuration,
+        duration: AppMotion.duration(kThemeChangeDuration),
         child: leading!,
+        curve: const MotionCurve(Curves.linear),
       );
     }
 
@@ -887,8 +889,9 @@ class ListTile extends StatelessWidget {
     );
     final Widget titleText = AnimatedDefaultTextStyle(
       style: titleStyle,
-      duration: kThemeChangeDuration,
+      duration: AppMotion.duration(kThemeChangeDuration),
       child: title ?? const SizedBox(),
+      curve: const MotionCurve(Curves.linear),
     );
 
     Widget? subtitleText;
@@ -905,8 +908,9 @@ class ListTile extends StatelessWidget {
       );
       subtitleText = AnimatedDefaultTextStyle(
         style: subtitleStyle,
-        duration: kThemeChangeDuration,
+        duration: AppMotion.duration(kThemeChangeDuration),
         child: subtitle!,
+        curve: const MotionCurve(Curves.linear),
       );
     }
 
@@ -914,8 +918,9 @@ class ListTile extends StatelessWidget {
     if (trailing != null) {
       trailingIcon = AnimatedDefaultTextStyle(
         style: leadingAndTrailingStyle!,
-        duration: kThemeChangeDuration,
+        duration: AppMotion.duration(kThemeChangeDuration),
         child: trailing!,
+        curve: const MotionCurve(Curves.linear),
       );
     }
 

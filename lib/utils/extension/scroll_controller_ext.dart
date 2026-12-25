@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/motion.dart';
 import 'package:flutter/widgets.dart'
     show ScrollController, Curves, ScrollPosition;
 
@@ -16,7 +17,7 @@ extension ScrollControllerExt on ScrollController {
       return animateTo(
         offset,
         duration: duration,
-        curve: Curves.easeInOut,
+        curve: const MotionCurve(Curves.easeInOut),
       );
     }
   }
@@ -39,7 +40,7 @@ extension ScrollPositionExt on ScrollPosition {
       animateTo(
         offset,
         duration: duration,
-        curve: Curves.easeInOut,
+        curve: const MotionCurve(Curves.easeInOut),
       );
     }
   }

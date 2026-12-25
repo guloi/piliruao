@@ -28,6 +28,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class SavePanel extends StatefulWidget {
   const SavePanel({
@@ -52,7 +53,7 @@ class SavePanel extends StatefulWidget {
         transitionDuration: const Duration(milliseconds: 255),
         transitionBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(
-            opacity: animation.drive(CurveTween(curve: Curves.easeInOut)),
+            opacity: animation.drive(CurveTween(curve: const MotionCurve(Curves.easeInOut))),
             child: child,
           );
         },
@@ -421,9 +422,9 @@ class _SavePanelState extends State<SavePanel>
                 child: DefaultTextStyle(
                   style: TextTheme.of(context).bodyMedium!,
                   child: AnimatedSize(
-                    curve: Curves.easeInOut,
+                    curve: const MotionCurve(Curves.easeInOut),
                     alignment: .topCenter,
-                    duration: const Duration(milliseconds: 255),
+                    duration: AppMotion.duration(const Duration(milliseconds: 255)),
                     child: Column(
                       mainAxisSize: .min,
                       crossAxisAlignment: .start,

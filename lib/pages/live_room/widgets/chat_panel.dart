@@ -19,6 +19,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class LiveRoomChatPanel extends StatelessWidget {
   const LiveRoomChatPanel({
@@ -188,14 +189,14 @@ class LiveRoomChatPanel extends StatelessWidget {
               final isEmpty = liveRoomController.superChatMsg.isEmpty;
               return AnimatedOpacity(
                 opacity: isEmpty ? 0 : 1,
-                duration: const Duration(milliseconds: 120),
+                duration: AppMotion.duration(const Duration(milliseconds: 120)),
                 child: GestureDetector(
                   onTap: isEmpty
                       ? null
                       : () => liveRoomController.pageController?.animateToPage(
                           1,
                           duration: const Duration(milliseconds: 200),
-                          curve: Curves.easeInOut,
+                          curve: const MotionCurve(Curves.easeInOut),
                         ),
                   child: Container(
                     decoration: BoxDecoration(
@@ -226,6 +227,7 @@ class LiveRoomChatPanel extends StatelessWidget {
                     ),
                   ),
                 ),
+                curve: const MotionCurve(Curves.linear),
               );
             }),
           ),

@@ -39,6 +39,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class MusicDetailPage extends StatefulWidget {
   const MusicDetailPage({super.key});
@@ -76,7 +77,7 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
             final showTitle = controller.showTitle.value;
             return AnimatedOpacity(
               opacity: showTitle ? 1 : 0,
-              duration: const Duration(milliseconds: 300),
+              duration: AppMotion.duration(const Duration(milliseconds: 300)),
               child: IgnorePointer(
                 ignoring: !showTitle,
                 child: Row(
@@ -92,6 +93,7 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
                   ],
                 ),
               ),
+              curve: const MotionCurve(Curves.linear),
             );
           }
           return const SizedBox.shrink();

@@ -22,6 +22,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:PiliPlus/common/widgets/motion/app_dialogs.dart';
+import 'package:PiliPlus/utils/motion.dart';
 
 class DanmakuBlockPage extends StatefulWidget {
   const DanmakuBlockPage({super.key});
@@ -112,9 +113,9 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
                 .toList(),
           ),
           AnimatedSize(
-            duration: MediaQuery.disableAnimationsOf(context)
+            duration: AppMotion.duration(MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
-                : const Duration(milliseconds: 200),
+                : const Duration(milliseconds: 200)),
             alignment: Alignment.topCenter,
             child: filterEnabled
                 ? const SizedBox(width: double.infinity)
@@ -143,6 +144,7 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
                       ],
                     ),
                   ),
+            curve: const MotionCurve(Curves.linear),
           ),
           Expanded(
             child: tabBarView(
