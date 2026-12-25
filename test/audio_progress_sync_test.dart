@@ -49,7 +49,7 @@ class _FakePlayer extends Fake implements NativePlayer {
     const Stream.empty(),
     const Stream.empty(),
     const Stream.empty(),
-    const Stream.empty(),
+    
   );
 
   @override

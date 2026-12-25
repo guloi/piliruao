@@ -15,12 +15,14 @@ class VideoCardHSkeleton extends StatelessWidget {
       child: Row(
         crossAxisAlignment: .start,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: Style.mdRadius,
+          AspectRatio(
+            aspectRatio: Style.aspectRatio,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: Style.mdRadius,
+              ),
             ),
-            child: const SizedBox(width: 160, height: 110),
           ),
           Expanded(
             child: Padding(

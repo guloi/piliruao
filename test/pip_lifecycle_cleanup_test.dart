@@ -76,7 +76,7 @@ class _FakePlayer extends Fake implements NativePlayer {
     Stream.empty(),
     Stream.empty(),
     Stream.empty(),
-    Stream.empty(),
+    
   );
 }
 
@@ -569,6 +569,8 @@ void main() {
         ),
       );
 
+      entry.entryDirPath = tempDir.path;
+
       final videoCtr = VideoDetailController()
         ..args = <String, dynamic>{}
         ..bvid = 'BV1offline'
@@ -584,12 +586,7 @@ void main() {
         ..tabCtr = TabController(length: 1, vsync: const TestVSync());
 
       await offlinePlayer.setDataSource(
-        FileSource(
-          dir: tempDir.path,
-          typeTag: '80',
-          isMp4: true,
-          hasDashAudio: false,
-        ),
+        FileSource.fromEntry(entry),
         bvid: 'BV1offline',
         cid: 1001,
         autoplay: false,

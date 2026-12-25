@@ -53,7 +53,7 @@ class _Player extends Fake implements NativePlayer {
     positions.stream, const Stream.empty(), const Stream.empty(),
     const Stream.empty(), const Stream.empty(), const Stream.empty(),
     const Stream.empty(), const Stream.empty(), const Stream.empty(),
-    const Stream.empty(), const Stream.empty(), const Stream.empty(),
+    const Stream.empty(), const Stream.empty(), 
   );
 
   @override

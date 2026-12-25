@@ -35,7 +35,7 @@ class _FakePlayer extends Fake implements Player {
     const Stream.empty(),
     const Stream.empty(),
     const Stream.empty(),
-    const Stream.empty(),
+    
   );
 
   void emit(int milliseconds) {
