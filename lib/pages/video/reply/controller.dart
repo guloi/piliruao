@@ -94,7 +94,7 @@ class VideoReplyController extends ReplyController<MainListReply>
           firstFloor: replyItem.replyControl.isNote ? null : replyItem,
           replyType: videoCtr.videoType.replyType,
           isVideoDetail: true,
-          isNested: videoCtr.scrollKey.currentContext != null,
+          isNested: videoCtr.nestedKey.currentContext != null,
           heroTag: heroTag,
           upMid: upMid,
         ),

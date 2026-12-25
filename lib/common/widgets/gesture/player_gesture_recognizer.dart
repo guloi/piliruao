@@ -1,11 +1,6 @@
 import 'package:PiliPlus/common/widgets/gesture/device_kind_scale_gesture_recognizer.dart';
 import 'package:flutter/gestures.dart'
-    show
-        ScaleGestureRecognizer,
-        RecognizerCallback,
-        GestureRecognizer,
-        PointerEvent,
-        PointerDownEvent;
+    show ScaleGestureRecognizer, RecognizerCallback, GestureRecognizer;
 
 mixin PlayerGestureMixin on GestureRecognizer {
   bool isPosAllowed = true;
@@ -31,12 +26,4 @@ class PlayerScaleGestureRecognizer extends DeviceKindScaleGestureRecognizer
     super.trackpadScrollCausesScale,
     super.trackpadScrollToScaleFactor,
   });
-
-  @override
-  void handleEvent(PointerEvent event) {
-    super.handleEvent(event);
-    if (event is PointerDownEvent && pointerCount >= 2) {
-      resolve(.accepted);
-    }
-  }
 }

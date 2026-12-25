@@ -519,7 +519,6 @@ abstract final class PageUtils {
     int? progress, // milliseconds
     Map? extraArguments,
     bool off = false,
-    bool isVertical = false,
     Dimension? dimension,
     int? rootRpId,
     int? secondRpId,
@@ -535,7 +534,7 @@ abstract final class PageUtils {
       'title': ?title,
       'progress': ?progress,
       'videoType': videoType,
-      'isVertical': dimension?.isVertical ?? isVertical,
+      'dimension': ?dimension,
       'heroTag': Utils.makeHeroTag(cid),
       rootRpIdKey: ?rootRpId,
       secondRpIdKey: ?secondRpId,
