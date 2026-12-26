@@ -368,7 +368,7 @@ class CustomPopupMenuItemState<T> extends State<CustomPopupMenuItem<T>> {
                   ),
                 ),
               ),
-              curve: const MotionCurve(Curves.linear),
+              curve: const MotionCurve(Curves.easeOutCubic),
             ),
           ),
         ),

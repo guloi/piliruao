@@ -53,7 +53,7 @@ class _PipControlButtonState extends State<PipControlButton> {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Center(child: widget.icon),
-            curve: const MotionCurve(Curves.linear),
+            curve: const MotionCurve(Curves.easeOutCubic),
           ),
         ),
       ),

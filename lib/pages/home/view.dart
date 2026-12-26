@@ -143,7 +143,7 @@ class _HomePageState extends CommonPageState<HomePage>
                 child: bar,
               ),
             ),
-            curve: const MotionCurve(Curves.linear),
+            curve: const MotionCurve(Curves.easeOutCubic),
           );
         });
       }

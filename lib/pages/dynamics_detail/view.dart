@@ -295,7 +295,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                 onSetReplySubject: controller.onSetReplySubject,
               ),
             ),
-            curve: const MotionCurve(Curves.linear),
+            curve: const MotionCurve(Curves.easeOutCubic),
           );
         },
       ),

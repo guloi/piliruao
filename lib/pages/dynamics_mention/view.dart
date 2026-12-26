@@ -217,7 +217,7 @@ class _DynMentionPanelState
                       },
                       child: const Icon(Icons.check),
                     ),
-                    curve: const MotionCurve(Curves.linear),
+                    curve: const MotionCurve(Curves.easeOutCubic),
                   ),
                 ),
               );

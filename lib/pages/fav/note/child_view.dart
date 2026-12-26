@@ -131,7 +131,7 @@ class _FavNoteChildPageState extends State<FavNoteChildPage>
               ),
             ),
           ),
-          curve: const MotionCurve(Curves.linear),
+          curve: const MotionCurve(Curves.easeOutCubic),
         ),
       ),
     );

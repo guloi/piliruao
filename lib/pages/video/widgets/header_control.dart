@@ -299,7 +299,7 @@ class HeaderControlState extends State<HeaderControl>
         transitionBuilder: (context, animation, secondaryAnimation, child) =>
             FadeTransition(
               opacity: CurveTween(
-                curve: const MotionCurve(Curves.linear, MotionScope.overlay),
+                curve: const MotionCurve(Curves.easeOutCubic, MotionScope.overlay),
               ).animate(animation),
               child: child,
             ),

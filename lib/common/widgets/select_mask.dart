@@ -35,6 +35,6 @@ Widget selectMask(
         ),
       ),
     ),
-    curve: const MotionCurve(Curves.linear),
+    curve: const MotionCurve(Curves.easeOutCubic),
   );
 }

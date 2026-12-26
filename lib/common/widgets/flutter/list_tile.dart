@@ -876,7 +876,7 @@ class ListTile extends StatelessWidget {
         style: leadingAndTrailingStyle!,
         duration: AppMotion.duration(kThemeChangeDuration),
         child: leading!,
-        curve: const MotionCurve(Curves.linear),
+        curve: const MotionCurve(Curves.easeOutCubic),
       );
     }
 
@@ -891,7 +891,7 @@ class ListTile extends StatelessWidget {
       style: titleStyle,
       duration: AppMotion.duration(kThemeChangeDuration),
       child: title ?? const SizedBox(),
-      curve: const MotionCurve(Curves.linear),
+      curve: const MotionCurve(Curves.easeOutCubic),
     );
 
     Widget? subtitleText;
@@ -910,7 +910,7 @@ class ListTile extends StatelessWidget {
         style: subtitleStyle,
         duration: AppMotion.duration(kThemeChangeDuration),
         child: subtitle!,
-        curve: const MotionCurve(Curves.linear),
+        curve: const MotionCurve(Curves.easeOutCubic),
       );
     }
 
@@ -920,7 +920,7 @@ class ListTile extends StatelessWidget {
         style: leadingAndTrailingStyle!,
         duration: AppMotion.duration(kThemeChangeDuration),
         child: trailing!,
-        curve: const MotionCurve(Curves.linear),
+        curve: const MotionCurve(Curves.easeOutCubic),
       );
     }
 

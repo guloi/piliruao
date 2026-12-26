@@ -227,7 +227,7 @@ class LiveRoomChatPanel extends StatelessWidget {
                     ),
                   ),
                 ),
-                curve: const MotionCurve(Curves.linear),
+                curve: const MotionCurve(Curves.easeOutCubic),
               );
             }),
           ),

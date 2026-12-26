@@ -22,7 +22,7 @@ class ExpandablePanel extends StatelessWidget {
       alignment: .topLeft,
       firstChild: collapsed,
       secondChild: expanded,
-      sizeCurve: const MotionCurve(Curves.linear),
+      sizeCurve: const MotionCurve(Curves.easeOutCubic),
       crossFadeState: expand ? .showSecond : .showFirst,
       duration: const Duration(milliseconds: 300),
     );
@@ -34,7 +34,7 @@ class _AnimatedCross extends StatefulWidget {
   const _AnimatedCross({
     required this.firstChild,
     required this.secondChild,
-    this.sizeCurve = const MotionCurve(Curves.linear),
+    this.sizeCurve = const MotionCurve(Curves.easeOutCubic),
     this.alignment = Alignment.topCenter,
     required this.crossFadeState,
     required this.duration,

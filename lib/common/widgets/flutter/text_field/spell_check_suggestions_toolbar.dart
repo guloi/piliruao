@@ -243,7 +243,7 @@ class SpellCheckSuggestionsToolbar extends StatelessWidget {
             height: spellCheckSuggestionsToolbarHeight,
             children: <Widget>[..._buildToolbarButtons(context)],
           ),
-          curve: const MotionCurve(Curves.linear),
+          curve: const MotionCurve(Curves.easeOutCubic),
         ),
       ),
     );

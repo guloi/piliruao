@@ -93,7 +93,7 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
                   ],
                 ),
               ),
-              curve: const MotionCurve(Curves.linear),
+              curve: const MotionCurve(Curves.easeOutCubic),
             );
           }
           return const SizedBox.shrink();

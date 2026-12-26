@@ -282,7 +282,7 @@ class _PlDanmakuState extends State<PlDanmaku> {
             );
           },
         ),
-        curve: const MotionCurve(Curves.linear),
+        curve: const MotionCurve(Curves.easeOutCubic),
       ),
     );
   }

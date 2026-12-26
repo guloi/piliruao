@@ -144,7 +144,7 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
                       ],
                     ),
                   ),
-            curve: const MotionCurve(Curves.linear),
+            curve: const MotionCurve(Curves.easeOutCubic),
           ),
           Expanded(
             child: tabBarView(

@@ -36,7 +36,7 @@ mixin PlayAllBtnMixin {
           icon: const Icon(Icons.playlist_play),
         ),
       ),
-      curve: const MotionCurve(Curves.linear),
+      curve: const MotionCurve(Curves.easeOutCubic),
     );
   }
 }

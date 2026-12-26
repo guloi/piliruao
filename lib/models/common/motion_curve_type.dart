@@ -13,7 +13,7 @@ enum MotionCurveType {
   elasticOut('弹性', Curves.elasticOut, Curves.elasticOut),
   backOut('回弹', Curves.easeOutBack, Curves.easeInBack),
   linear('线性', Curves.linear, Curves.linear),
-  original('跟随原曲线', null, null);
+  original('跟随原曲线（默认）', null, null);
 
   const MotionCurveType(this.label, this.curve, this.reverseCurve);
 

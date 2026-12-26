@@ -38,6 +38,7 @@ class _AnimationSettingPageState extends State<AnimationSettingPage>
 
   Future<void> _setBool(String key, bool value) async {
     await GStorage.setting.put(key, value);
+    AppMotion.reload();
     AppMotion.applySmartDialogConfig();
     if (mounted) setState(() {});
   }
@@ -49,12 +50,15 @@ class _AnimationSettingPageState extends State<AnimationSettingPage>
         title: '缓动函数',
         value: Pref.motionCurveType,
         values: [
-          for (final item in MotionCurveType.values) (item, item.label),
+          (MotionCurveType.original, MotionCurveType.original.label),
+          for (final item in MotionCurveType.values)
+            if (item != MotionCurveType.original) (item, item.label),
         ],
       ),
     );
     if (result == null) return;
     await GStorage.setting.put(SettingBoxKey.motionCurveType, result.index);
+    AppMotion.reload();
     AppMotion.applySmartDialogConfig();
     if (mounted) setState(() {});
   }
@@ -68,6 +72,7 @@ class _AnimationSettingPageState extends State<AnimationSettingPage>
       SettingBoxKey.motionOverlay,
       SettingBoxKey.motionWidget,
     });
+    AppMotion.reload();
     AppMotion.applySmartDialogConfig();
     if (!mounted) return;
     setState(() => _scale = Pref.motionDurationScale);
@@ -124,7 +129,7 @@ class _AnimationSettingPageState extends State<AnimationSettingPage>
           ),
           SwitchListTile(
             title: const Text('启用全局缓动动画'),
-            subtitle: const Text('统一设置页面转场、弹层和页内动画的缓动效果'),
+            subtitle: const Text('可统一覆盖各动画的缓动曲线，并调整动画时长'),
             value: enabled,
             onChanged: (value) =>
                 _setBool(SettingBoxKey.motionEnabled, value),
@@ -132,7 +137,11 @@ class _AnimationSettingPageState extends State<AnimationSettingPage>
           ListTile(
             enabled: enabled,
             title: const Text('缓动函数'),
-            subtitle: Text(Pref.motionCurveType.label),
+            subtitle: Text(
+              Pref.motionCurveType == MotionCurveType.original
+                  ? '跟随原曲线（默认）；选择其他曲线将统一覆盖所有动画'
+                  : Pref.motionCurveType.label + '；已覆盖各动画原有曲线',
+            ),
             trailing: const Icon(Icons.chevron_right),
             onTap: enabled ? _selectCurve : null,
           ),
@@ -156,6 +165,7 @@ class _AnimationSettingPageState extends State<AnimationSettingPage>
                       SettingBoxKey.motionDurationScale,
                       value,
                     );
+                    AppMotion.reload();
                     AppMotion.applySmartDialogConfig();
                     if (mounted) setState(() => _scale = value);
                   }

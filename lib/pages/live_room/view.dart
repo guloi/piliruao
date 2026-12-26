@@ -549,7 +549,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
                   isFullScreen: isFullScreen,
                   isPipMode: isPipMode,
                 ),
-              curve: const MotionCurve(Curves.linear),
+              curve: const MotionCurve(Curves.easeOutCubic),
               ),
       );
     }
@@ -1474,8 +1474,8 @@ class _LiveRoomPageState extends State<LiveRoomPage>
                             : colorScheme.inversePrimary,
                       ),
                     ),
-                    switchInCurve: const MotionCurve(Curves.linear),
-                    switchOutCurve: const MotionCurve(Curves.linear),
+                    switchInCurve: const MotionCurve(Curves.easeOutCubic),
+                    switchOutCurve: const MotionCurve(Curves.easeOutCubic),
                   );
                 }),
               ),

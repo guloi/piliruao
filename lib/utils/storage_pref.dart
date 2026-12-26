@@ -1408,13 +1408,13 @@ abstract final class Pref {
     try {
       final index = _setting.get(
         SettingBoxKey.motionCurveType,
-        defaultValue: MotionCurveType.standard.index,
+        defaultValue: MotionCurveType.original.index,
       );
       return index is int && index >= 0 && index < MotionCurveType.values.length
           ? MotionCurveType.values[index]
-          : MotionCurveType.standard;
+          : MotionCurveType.original;
     } catch (_) {
-      return MotionCurveType.standard;
+      return MotionCurveType.original;
     }
   }
 

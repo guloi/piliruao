@@ -157,7 +157,7 @@ class _FavPgcChildPageState extends State<FavPgcChildPage>
               ),
             ),
           ),
-          curve: const MotionCurve(Curves.linear),
+          curve: const MotionCurve(Curves.easeOutCubic),
         ),
       ),
     );

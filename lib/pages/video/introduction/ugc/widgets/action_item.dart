@@ -101,8 +101,8 @@ class ActionItem extends StatelessWidget {
         transitionBuilder: (child, animation) =>
             ScaleTransition(scale: animation, child: child),
         child: child,
-        switchInCurve: const MotionCurve(Curves.linear),
-        switchOutCurve: const MotionCurve(Curves.linear),
+        switchInCurve: const MotionCurve(Curves.easeOutCubic),
+        switchOutCurve: const MotionCurve(Curves.easeOutCubic),
       );
     }
     return child;

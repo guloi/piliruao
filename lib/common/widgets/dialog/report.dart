@@ -130,7 +130,7 @@ Future<void> autoWrapReportDialog(
                     ],
                   ),
                 ),
-                curve: const MotionCurve(Curves.linear),
+                curve: const MotionCurve(Curves.easeOutCubic),
               ),
             ),
           ),

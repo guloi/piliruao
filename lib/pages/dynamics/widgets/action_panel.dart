@@ -130,8 +130,8 @@ class ActionPanel extends StatelessWidget {
                     key: ValueKey<int?>(like.count),
                     style: TextStyle(color: like.status! ? primary : outline),
                   ),
-                  switchInCurve: const MotionCurve(Curves.linear),
-                  switchOutCurve: const MotionCurve(Curves.linear),
+                  switchInCurve: const MotionCurve(Curves.easeOutCubic),
+                  switchOutCurve: const MotionCurve(Curves.easeOutCubic),
                 ),
               );
             },
